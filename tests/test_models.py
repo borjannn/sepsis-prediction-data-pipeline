@@ -253,3 +253,53 @@ def test_max_hours_ignores_everything_later(model, tmp_path, monkeypatch):
     np.testing.assert_array_equal(out[0][0], out[1][0])
     assert out[0][1:] == out[1][1:]
     assert np.ptp(out[0][0]) > 0
+
+
+def test_spline_is_straight_beyond_the_end_knots():
+    from sepsis_models.flexible import restricted_cubic
+
+    x = np.array([10.0, 11, 12, 13, -5, -4, -3])
+    for c in restricted_cubic(x, [0, 1, 3, 6]):
+        np.testing.assert_allclose(np.diff(c[:4], 2), 0, atol=1e-8)
+        np.testing.assert_allclose(c[4:], 0, atol=1e-12)
+
+
+def test_recent_risk_matches_a_direct_loop_and_stays_within_the_patient():
+    from sepsis_models.flexible import recent_risk
+
+    rng = np.random.default_rng(0)
+    codes = np.repeat([0, 1, 2, 3], [9, 1, 5, 12])
+    h = rng.uniform(0, 0.3, len(codes))
+    for hours in (1, 3, 6):
+        direct = [
+            1 - np.prod([1 - h[j] for j in range(max(0, i - hours + 1), i + 1) if codes[j] == c])
+            for i, c in enumerate(codes)
+        ]
+        np.testing.assert_allclose(recent_risk(h, codes, hours), direct, atol=1e-7)
+
+
+def test_flexible_design_learns_only_from_the_fitted_rows():
+    from sepsis_models.flexible import FlexibleDesign
+
+    rng = np.random.default_rng(1)
+    cols = {"feat_iculos": 0, "feat_hr_last": 1, "feat_lactate_last": 2}
+    X = np.column_stack([rng.integers(1, 48, 500), rng.normal(80, 10, 500), rng.gamma(2, 1, 500)])
+    X[rng.random(500) < 0.6, 2] = np.nan
+    d = FlexibleDesign(["hr_last", "lactate_last"], curves=True, flags=True).fit(X, cols)
+    whole = d(X, cols)
+    assert whole.shape[1] == len(d.terms) and "lactate_last missing" in d.terms
+    np.testing.assert_allclose(d(X[:7], cols), whole[:7])  # other rows make no difference
+    extreme = X[:7].copy()
+    extreme[:, 1] = 1e6
+    assert np.isfinite(d(extreme, cols)).all() and np.abs(d(extreme, cols)).max() < 50
+
+
+def test_rescale_moves_local_values_to_home():
+    from sepsis_models.adapt import moments, rescale
+
+    rng = np.random.default_rng(2)
+    home, away = rng.normal(80, 10, (4000, 2)), rng.normal(95, 5, (4000, 2))
+    out = rescale(away, moments(away), moments(home), np.array([False, True]))
+    np.testing.assert_allclose(out[:, 0].mean(), home[:, 0].mean(), atol=1e-6)
+    np.testing.assert_allclose(out[:, 0].std(), home[:, 0].std(), atol=1e-6)
+    np.testing.assert_array_equal(out[:, 1], away[:, 1])
