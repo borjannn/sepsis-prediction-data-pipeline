@@ -1,7 +1,2 @@
-quantity,value
-events,172.0
-rows,168095.0
-max_rhat,1.0038554327794573
-min_ess,5338.149788709202
-divergences,0.0
-median_ratio_of_97.5_to_2.5_percentile_risk,2.387669086456299
+events,rows,max_rhat,min_ess,divergences,median_ratio_of_97.5_to_2.5_percentile_risk
+172,168095,1.0039,5338.1,0,2.3877

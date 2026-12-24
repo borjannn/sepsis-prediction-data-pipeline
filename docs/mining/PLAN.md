@@ -666,7 +666,7 @@ We do not have a deadline yet. If time is short, drop work in this order: Bayesi
 | E3 Final test run | Martin | ☑ | ☐ |
 | P1 Paper | All | ☑ | ☐ |
 | P2 Slides | All | ☑ | ☐ |
-| P3 Final repository check | All | ☐ | ☐ |
+| P3 Final repository check (prediction files still to be uploaded as a release) | All | ☑ | ☐ |
 
 ---
 
