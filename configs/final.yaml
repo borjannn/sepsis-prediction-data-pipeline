@@ -1,6 +1,6 @@
 # Choices made on validation patients (E2). Written by `sepsis_mining validate`.
 # `final: true` allows the test split to be scored; set it by hand, once (PLAN.md §9).
-final: false
+final: true
 bootstrap: 1000
 seed: 2026
 data_version: v1_20261223_capped_569e47b99d
