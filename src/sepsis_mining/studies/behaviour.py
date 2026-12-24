@@ -125,19 +125,21 @@ def alarm_study(r: Run, split: str, burden: float = 0.20) -> pl.DataFrame:
                  first=pl.col("hour").filter(pl.col("alarm")).min())
             .with_columns(lead=onset - pl.col("first"))
         )  # fmt: skip
-        n = first.height
-        leads = first["lead"].drop_nulls().to_numpy()
-        # share of all septic patients alarmed at least x hours before clinical onset
+        # share of the septic patients in a group alarmed at least x hours before clinical onset
         grid = np.arange(-9, 61)
-        share = np.array([(leads >= x).mean() * len(leads) / n for x in grid])
-        axes[0].plot(grid, 100 * share, color=color, label=spec.label)
-        lead_rows += [{"model": name, "hours_before_onset": int(x), "share_of_septic": float(s)}
-                      for x, s in zip(grid, share, strict=True)]  # fmt: skip
-        for early, style in ((True, "-"), (False, "--")):
-            g = first.filter((pl.col("T") <= 48) == early)
-            v = g["lead"].drop_nulls().to_numpy()
-            s = np.array([(v >= x).mean() * len(v) / g.height for x in grid])
-            axes[1].plot(grid, 100 * s, color=color, ls=style, lw=1.8)
+        for group, members, ax, style in (
+            ("all", first, axes[0], "-"),
+            ("label by hour 48", first.filter(pl.col("T") <= 48), axes[1], "-"),
+            ("label after hour 48", first.filter(pl.col("T") > 48), axes[1], "--"),
+        ):
+            leads = members["lead"].drop_nulls().to_numpy()
+            share = np.array([(leads >= x).sum() / members.height for x in grid])
+            ax.plot(grid, 100 * share, color=color, ls=style, label=spec.label)
+            lead_rows += [
+                {"model": name, "group": group, "patients": members.height,
+                 "hours_before_onset": int(x), "share_already_alarmed": float(v)}
+                for x, v in zip(grid, share, strict=True)
+            ]  # fmt: skip
     for ax, title in zip(
         axes, ("All septic patients", "Label by hour 48 (solid) or later (dashed)"), strict=True
     ):

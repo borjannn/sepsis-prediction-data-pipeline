@@ -15,6 +15,7 @@ What changed after the plan was written, and why. Newest first. The design decis
 | Date | Run | Unlocked in commit | Notes |
 |---|---|---|---|
 | 2026-12-24 | `20261224T023654_test_3ca4`, plus one run per experiment (`test_leakage`, `test_missingness`, `test_time_artefact`, `test_calibration_study`, `test_alarm_study`) | `121cdcc` | First and only run. Nothing was changed after seeing the results. |
+| 2026-12-24 | `alarm_study` once more | – | `test_lead_time.csv` now also lists patients with an early and a late label separately. Same models, thresholds and curves; only the table got more rows. |
 
 The split was locked again afterwards. To reproduce the test tables, set `final: true` in `configs/final.yaml` and run `make test-run`.
 
