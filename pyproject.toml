@@ -21,6 +21,16 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.9",
 ]
+mining = [
+    "numpy>=2.0",
+    "scipy>=1.15",
+    "scikit-learn>=1.6",
+    "lightgbm>=4.5",
+    "xgboost>=2.1",
+    "statsmodels>=0.14",
+    "matplotlib>=3.9",
+    "torch>=2.6",
+]
 
 [project.scripts]
 sepsis = "sepsis_pipeline.cli:app"

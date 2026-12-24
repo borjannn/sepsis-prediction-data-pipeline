@@ -9,6 +9,7 @@ This repository does the data preparation for that data mining task. It download
 | File | What it covers |
 |---|---|
 | [PROJECT.md](PROJECT.md) | How the project works: the data, each preparation step, the leakage rules, the final dataset, **next steps for data mining**, and a glossary of medical terms |
+| [MODELLING.md](MODELLING.md) | Models tried, results on unseen patients, overfitting checks and the leakage demonstrations |
 | [SETUP.md](SETUP.md) | Installing and running the pipeline, plus how to use the dataset without running it |
 | [data_profile.md](data_profile.md) | Generated profile of the raw data: assumption checks, missingness and value distributions |
 

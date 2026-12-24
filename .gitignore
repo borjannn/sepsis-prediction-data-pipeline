@@ -25,3 +25,6 @@ dbt/sepsis_dw/target/
 dbt/sepsis_dw/dbt_packages/
 dbt/sepsis_dw/logs/
 dbt/sepsis_dw/.user.yml
+
+# Modelling results (regenerate with python -m sepsis_mining.*)
+results/

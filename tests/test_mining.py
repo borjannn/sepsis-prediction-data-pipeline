@@ -1,0 +1,193 @@
+"""Modelling-layer tests: no look-ahead, correct utility, correct targets, known truth recovered."""
+
+import numpy as np
+import polars as pl
+import pytest
+
+from sepsis_mining import metrics
+from sepsis_mining.data import make_labels
+from sepsis_mining.features import build_features
+from sepsis_mining.linear import fit_glm, inverse_link
+from sepsis_pipeline.bronze.schema import SOURCE_COLUMNS
+
+
+def fake_raw(n_patients=30, seed=0) -> pl.DataFrame:
+    rng = np.random.default_rng(seed)
+    cat = pl.read_csv("dbt/sepsis_dw/seeds/variable_catalog.csv")
+    frames = []
+    for p in range(n_patients):
+        n = int(rng.integers(8, 60))
+        d = {"patient_id": [f"p{p:06d}"] * n, "hospital": ["AB"[p % 2]] * n}
+        for r in cat.iter_rows(named=True):
+            lo, hi = r["normal_low"], r["normal_high"]
+            v = rng.normal((lo + hi) / 2, (hi - lo), n)
+            v[rng.random(n) > (0.8 if r["category"] == "vital" else 0.15)] = np.nan
+            d[r["source_column"]] = v
+        d |= {
+            "Age": [60.0] * n,
+            "Gender": [1.0] * n,
+            "Unit1": [1.0] * n,
+            "Unit2": [0.0] * n,
+            "HospAdmTime": [-5.0] * n,
+            "ICULOS": np.arange(1.0, n + 1),
+        }
+        first = int(rng.integers(0, n)) if p % 3 == 0 else n
+        d["SepsisLabel"] = (np.arange(n) >= first).astype(float)
+        frames.append(pl.DataFrame(d))
+    df = pl.concat(frames).with_columns(pl.col(pl.Float64).fill_nan(None))
+    return df.select("patient_id", "hospital", *SOURCE_COLUMNS)
+
+
+def test_features_never_use_future_hours():
+    raw = fake_raw()
+    full = build_features(raw).filter(pl.col("iculos") <= 20)
+    cut = build_features(raw.filter(pl.col("ICULOS") <= 20))
+    assert full.columns == cut.columns
+    for c in full.columns[2:]:
+        np.testing.assert_allclose(
+            full[c].to_numpy(), cut[c].to_numpy(), rtol=1e-4, atol=1e-4, err_msg=c
+        )
+
+
+def test_features_do_not_depend_on_label_or_other_patients():
+    raw = fake_raw()
+    base = build_features(raw)
+    assert base.equals(build_features(raw.with_columns(SepsisLabel=1 - pl.col("SepsisLabel"))))
+    one = raw["patient_id"][-1]
+    alone = build_features(raw.filter(pl.col("patient_id") == one))
+    together = base.filter(pl.col("patient_id") == one)
+    for c in alone.columns[2:]:
+        np.testing.assert_allclose(
+            alone[c].to_numpy(), together[c].to_numpy(), rtol=1e-4, atol=1e-4, err_msg=c
+        )
+
+
+def test_rolling_features_match_a_direct_computation():
+    raw = fake_raw(3)
+    f = build_features(raw)
+    hr = raw["HR"].to_numpy()
+    hr = np.where((hr >= 20) & (hr <= 300), hr, np.nan)
+    t = raw["ICULOS"].to_numpy()
+    pid = raw["patient_id"].to_numpy()
+    for i in range(len(raw)):
+        w = (pid == pid[i]) & (t <= t[i]) & (t > t[i] - 24) & ~np.isnan(hr)
+        for name, fn in (("mean", np.mean), ("max", np.max)):
+            got = f[f"feat_hr_{name}_24h"][i]
+            assert (got is None) if not w.any() else got == pytest.approx(fn(hr[w]), rel=1e-4)
+        if w.sum() >= 2:
+            assert f["feat_hr_slope_24h"][i] == pytest.approx(
+                np.polyfit(t[w], hr[w], 1)[0], abs=1e-3
+            )
+
+
+def official_utility(labels, predictions):
+    """compute_prediction_utility of the challenge's evaluate_sepsis_score.py, rewritten plainly."""
+    n = len(labels)
+    septic = labels.any()
+    ts = np.argmax(labels) + 6 if septic else np.inf
+    u = 0.0
+    for t in range(n):
+        if t > ts + 3:
+            continue
+        if septic and predictions[t]:
+            if t <= ts - 6:
+                u += max((t - ts + 12) / 6, -0.05)
+            else:
+                u += 1 - (t - ts + 6) / 9
+        elif predictions[t]:
+            u += -0.05
+        elif septic and t > ts - 6:
+            u += -2 * (t - ts + 6) / 9
+    return u
+
+
+def test_utility_matches_the_official_definition():
+    raw = fake_raw(40)
+    labels = make_labels(raw)
+    rng = np.random.default_rng(1)
+    alarm = rng.random(len(raw)) < 0.3
+    obs = best = inaction = 0.0
+    for (_p,), g in labels.with_columns(pl.Series("a", alarm)).group_by("patient_id"):
+        y = g["label"].to_numpy()
+        ideal = np.zeros(len(y), bool)
+        if y.any():
+            ts = np.argmax(y) + 6
+            ideal[max(0, ts - 12) : ts + 4] = True
+        obs += official_utility(y, g["a"].to_numpy())
+        best += official_utility(y, ideal)
+        inaction += official_utility(y, np.zeros(len(y), bool))
+    assert metrics.utility(alarm, labels) == pytest.approx((obs - inaction) / (best - inaction))
+    assert metrics.utility(np.zeros(len(raw), bool), labels) == 0
+
+
+def test_best_threshold_is_optimal():
+    labels = make_labels(fake_raw(40))
+    s = np.random.default_rng(2).random(len(labels)).round(2) + labels["label"].to_numpy() * 0.3
+    best = metrics.utility(s >= metrics.best_threshold(s, labels), labels)
+    assert best >= max(metrics.utility(s >= t, labels) for t in np.unique(s)) - 1e-9
+
+
+def test_ranking_matches_sklearn():
+    from sklearn.metrics import average_precision_score, roc_auc_score
+
+    rng = np.random.default_rng(3)
+    y, s = rng.random(3000) < 0.1, rng.random(3000).round(2)
+    w = rng.integers(0, 4, 3000)
+    a, p = metrics.ranking(y, s, w)
+    assert a == pytest.approx(roc_auc_score(y, s, sample_weight=w))
+    assert p == pytest.approx(average_precision_score(y, s, sample_weight=w))
+
+
+def test_targets():
+    labels = make_labels(fake_raw(40))
+    for (_p,), g in labels.group_by("patient_id", maintain_order=True):
+        y, n = g["label"].to_numpy(), g.height
+        hz, win = g["y_hazard"].to_list(), g["y_window"].to_list()
+        if y.any():
+            T = int(np.argmax(y))
+            assert hz == ([None] * n if T == 0 else [0] * T + [1] + [None] * (n - T - 1))
+            assert win == [int(T - t <= 6) if t < T else None for t in range(n)]
+        else:
+            assert hz == [0] * n
+            assert win == [0 if t < n - 6 else None for t in range(n)]
+
+
+@pytest.mark.parametrize("link", ["logit", "cloglog"])
+def test_hazard_model_recovers_known_truth(link):
+    """Phase 5: simulate stays from a known discrete-time hazard, rebuild the risk set, refit."""
+    rng = np.random.default_rng(4)
+    truth = np.array([-5.0, 0.8, 0.5, 0.3])
+    n, hours = 20_000, 48
+    X = np.concatenate(
+        [
+            np.ones((n, hours, 1)),
+            rng.normal(size=(n, hours, 2)),
+            np.repeat(rng.normal(size=(n, 1, 1)), hours, 1),
+        ],
+        axis=2,
+    )
+    event = rng.random((n, hours)) < inverse_link(X @ truth, link)
+    at_risk = np.cumsum(event, 1) - event == 0
+    beta, se = fit_glm(X[at_risk], event[at_risk].astype(float), link, ridge=0)
+    assert np.all(np.abs(beta - truth) < 4 * se)
+    assert se.max() < 0.03
+
+    import statsmodels.api as sm
+
+    lk = sm.families.links.Logit() if link == "logit" else sm.families.links.CLogLog()
+    ref = sm.GLM(event[at_risk].astype(float), X[at_risk], family=sm.families.Binomial(lk)).fit()
+    np.testing.assert_allclose(beta, ref.params, atol=1e-4)
+    np.testing.assert_allclose(se, ref.bse, rtol=0.05)
+
+
+def test_gru_is_causal():
+    from sepsis_mining import gru
+
+    net = gru.Net(5)
+    X = np.random.default_rng(5).normal(size=(30, 5)).astype(np.float32)
+    Y = X.copy()
+    Y[20:] = 9
+    codes = np.zeros(30, int)
+    np.testing.assert_allclose(
+        gru.predict(net, X, codes)[:20], gru.predict(net, Y, codes)[:20], atol=1e-6
+    )
