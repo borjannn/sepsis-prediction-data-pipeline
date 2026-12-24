@@ -104,7 +104,7 @@ $$\log\frac{h_i(t)}{1-h_i(t)} = \alpha_{g(t)} + x_{it}^\top \beta.$$
 
 A patient with an event at hour $T_i$ survived every earlier hour and then had the event. A patient without an event survived every hour. With $y_{it} = 1$ only in the hour of the event, the log-likelihood is
 
-$$\ell(\alpha,\beta) = \sum_i \sum_{t \in R_i} \bigl[\, y_{it} \log h_i(t) + (1-y_{it}) \log\{1-h_i(t)\} \,\bigr],$$
+$$\ell(\alpha,\beta) = \sum_i \sum_{t \in R_i} \bigl[\, y_{it} \log h_i(t) + (1-y_{it}) \log\bigl(1-h_i(t)\bigr) \,\bigr],$$
 
 where $R_i$ are the hours in which patient $i$ was at risk. This is exactly the likelihood of a logistic regression on patient-hours [@allison; @singer]. The rows of a patient are not independent, but the *product of conditional probabilities* is still correct, because a patient has at most one event.
 
@@ -114,7 +114,7 @@ We wrote our own Newton–Raphson fit so that every step can be explained. It ag
 
 If the hazards of the next 6 hours were known, the risk of an event in that window would be
 
-$$\pi_i(t) = 1 - \prod_{k=1}^{6} \{1 - h_i(t+k)\}.$$
+$$\pi_i(t) = 1 - \prod_{k=1}^{6} \bigl(1 - h_i(t+k)\bigr).$$
 
 But $h_i(t+k)$ depends on measurements from hour $t+k$, which nobody has at hour $t$. We therefore keep the patient's features at their current values and move only the ICU clock forward. We call this the *frozen* risk. Section 6.1 shows what happens without this step.
 

@@ -10,9 +10,13 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
+from collections.abc import Callable
+from copy import deepcopy
 from pathlib import Path
 
 import polars as pl
+from lxml import etree
 
 PAPER = Path(__file__).resolve().parent
 ROOT = PAPER.parent
@@ -135,6 +139,86 @@ def expand(text: str) -> str:
     return text
 
 
+def rewrite_zip(source: Path, target: Path, change: dict[str, Callable[[bytes], bytes]]) -> None:
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as new:
+        for name in old.namelist():
+            data = old.read(name)
+            new.writestr(name, change[name](data) if name in change else data)
+
+
+def table_text(xml: bytes) -> bytes:
+    """Give paragraphs inside tables the small "Table Text" style."""
+    return re.sub(
+        rb"<w:tbl>.*?</w:tbl>",
+        lambda m: m[0].replace(b'"Compact"', b'"TableText"'),
+        xml,
+        flags=re.S,
+    )
+
+
+def word_styles() -> Path:
+    """Pandoc's default Word template with A4 pages, Arial and small text in tables."""
+    template, target = BUILD / "default.docx", BUILD / "reference.docx"
+    with template.open("wb") as f:
+        subprocess.run([tool("pandoc"), "--print-default-data-file", "reference.docx"],
+                       check=True, stdout=f)  # fmt: skip
+    w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+    def styles(xml: bytes) -> bytes:
+        root = etree.fromstring(xml)
+        for fonts in root.iter(f"{w}rFonts"):
+            if fonts.get(f"{w}ascii") not in ("Consolas", "Courier New"):
+                fonts.attrib.clear()
+                for script in ("ascii", "hAnsi", "cs", "eastAsia"):
+                    fonts.set(f"{w}{script}", "Arial")
+        sizes = {
+            "TableText": "15",
+            "Compact": "20",
+            "BodyText": "20",
+            "TableCaption": "18",
+            "ImageCaption": "18",
+        }
+        # Pandoc uses "Compact" for list items and table cells; tables get their own copy.
+        compact = next(e for e in root.iter(f"{w}style") if e.get(f"{w}styleId") == "Compact")
+        cells = deepcopy(compact)
+        cells.set(f"{w}styleId", "TableText")
+        cells.find(f"{w}name").set(f"{w}val", "Table Text")
+        compact.addnext(cells)
+        for style in root.iter(f"{w}style"):
+            if (size := sizes.get(style.get(f"{w}styleId"))) is None:
+                continue
+            run = style.find(f"{w}rPr")
+            if run is None:
+                run = etree.SubElement(style, f"{w}rPr")
+            for tag in ("sz", "szCs"):
+                for old in run.findall(f"{w}{tag}"):
+                    run.remove(old)
+                etree.SubElement(run, f"{w}{tag}").set(f"{w}val", size)
+        return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+    def page(xml: bytes) -> bytes:
+        root = etree.fromstring(xml)
+        section = next(root.iter(f"{w}sectPr"))
+        for tag in ("pgSz", "pgMar"):
+            for old in section.findall(f"{w}{tag}"):
+                section.remove(old)
+        margin = "1080"  # twentieths of a point, 1.9 cm
+        size = etree.SubElement(section, f"{w}pgSz")
+        size.set(f"{w}w", "11906")
+        size.set(f"{w}h", "16838")
+        edges = etree.SubElement(section, f"{w}pgMar")
+        for side in ("top", "right", "bottom", "left"):
+            edges.set(f"{w}{side}", margin)
+        for side in ("header", "footer"):
+            edges.set(f"{w}{side}", "720")
+        edges.set(f"{w}gutter", "0")
+        return etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+    change = {"word/styles.xml": styles, "word/document.xml": page}
+    rewrite_zip(template, target, change)
+    return target
+
+
 def main() -> None:
     BUILD.mkdir(exist_ok=True)
     source = BUILD / "paper.md"
@@ -149,10 +233,10 @@ def main() -> None:
     typ.write_text(re.sub(r'image\("(?!/)', 'image("/reports/figures/', typ.read_text()))
     subprocess.run([tool("typst"), "compile", "--root", str(ROOT), str(typ),
                     str(PAPER / "paper.pdf")], check=True)  # fmt: skip
-    subprocess.run(
-        [*common, "-t", "docx+native_numbering", "-o", str(PAPER / "paper.docx")],
-        check=True, cwd=ROOT,
-    )  # fmt: skip
+    raw = BUILD / "paper.docx"
+    subprocess.run([*common, "-t", "docx+native_numbering", f"--reference-doc={word_styles()}",
+                    "-o", str(raw)], check=True, cwd=ROOT)  # fmt: skip
+    rewrite_zip(raw, PAPER / "paper.docx", {"word/document.xml": table_text})
     print("paper/paper.pdf and paper/paper.docx written")
     if (PAPER / "slides.py").exists():
         subprocess.run([sys.executable, str(PAPER / "slides.py")], check=True, cwd=ROOT)
