@@ -20,6 +20,10 @@ vars:
 # Schema names are used verbatim (see macros/generate_schema_name.sql).
 models:
   sepsis_dw:
+    # Collect statistics as soon as a table is built. Downstream models otherwise run before
+    # autovacuum does it, and the planner can pick a nested loop over 10M x 40k rows
+    # (fact_measurement took almost 7 hours that way).
+    +post-hook: "{% if config.get('materialized') == 'table' %}analyze {{ this }}{% endif %}"
     staging:
       +schema: staging
       +materialized: view
