@@ -13,6 +13,7 @@ This is a second study, written separately from the [main data mining study](min
 5. **Splitting by row instead of by patient lifts AUROC from 0.806 to 0.992.** That number is false.
 6. **The hazard model can be improved without giving up readability.** In the first 48 hours its test utility rises from 0.093 to 0.158, against 0.224 for LightGBM. See [a better hazard model](#a-better-hazard-model).
 7. **At a new hospital, a new threshold is not enough.** The model has to learn from about 4,000 local patients with known outcomes. See [using a model at a new hospital](#using-a-model-at-a-new-hospital).
+8. **A wide search did not beat the 48-hour LightGBM.** New features, 48 tuning trials and a model average looked better in cross-validation, but the gain in utility was not confirmed on validation patients. See [a wider search](#a-wider-search-and-what-survived).
 
 ## How overfitting was controlled
 
@@ -198,6 +199,68 @@ LightGBM and the earlier hazard model were trained at one hospital and adapted w
 
 Both experiments were developed on training patients, and the choices were committed (`905ce29`) before the test patients were scored. These patients had already been used for the earlier results in this document. The correction trees and the local models use fixed settings that were not tuned.
 
+## A wider search, and what survived
+
+Can other targets, features, alarm rules, models or settings beat the 48-hour LightGBM? Everything was tried with five-fold cross-validation on training patients. The main candidate was fixed in commit `485d2fb` and then checked once on validation patients. **The test patients were not used in this round.**
+
+### Cross-validation on training patients
+
+| What was tried | Utility | Difference to the first row, 95% CI | AUROC | Non-septic patients alarmed when 70% of septic are caught |
+|---|---|---|---|---|
+| LightGBM, settings used so far | 0.182 | – | 0.797 | 27% |
+| Hours weighted by their value in the score | 0.180 | -0.010 to +0.006 | 0.798 | 27% |
+| + patient compared with themselves (129 features) | 0.193 | +0.002 to +0.018 | 0.797 | 28% |
+| + hospital and unit as well | 0.194 | +0.002 to +0.022 | 0.801 | 27% |
+| XGBoost, all features | 0.196 | +0.004 to +0.023 | 0.800 | 27% |
+| CatBoost, all features | 0.176 | -0.019 to +0.007 | 0.788 | 28% |
+| GRU, all features | 0.136 | -0.065 to -0.029 | 0.769 | 33% |
+| LightGBM tuned, best of 48 trials | 0.204 | +0.009 to +0.035 | 0.806 | 27% |
+| Tuned LightGBM + XGBoost + CatBoost, averaged (**main candidate**) | 0.206 | +0.012 to +0.034 | 0.805 | 26% |
+
+Two other networks with the same features, causal convolutions and a small transformer, reached 0.127 and 0.096. They were not tuned.
+
+### The check on validation patients
+
+Models were fitted, and thresholds chosen, on training patients only.
+
+| Model | Utility | Difference to the first row (95% CI) | AUROC | Difference (95% CI) |
+|---|---|---|---|---|
+| LightGBM, settings used so far | 0.227 | – | 0.808 | – |
+| The same, average of five fits | 0.219 | -0.007 (-0.020 to +0.005) | 0.809 | +0.001 (-0.002 to +0.004) |
+| + new features, average of five | 0.220 | -0.007 (-0.025 to +0.011) | 0.814 | +0.005 (+0.000 to +0.010) |
+| + tuned, average of five | 0.221 | -0.006 (-0.029 to +0.018) | 0.817 | +0.009 (+0.002 to +0.016) |
+| XGBoost, average of five | 0.215 | -0.012 (-0.030 to +0.007) | 0.813 | +0.005 (-0.000 to +0.011) |
+| CatBoost, average of five | 0.208 | -0.018 (-0.043 to +0.008) | 0.804 | -0.004 (-0.012 to +0.004) |
+| **Main candidate** | 0.226 | -0.001 (-0.021 to +0.020) | 0.815 | +0.007 (+0.001 to +0.013) |
+
+- **The gain in utility was not confirmed.** Cross-validation promised +0.023; validation shows no difference, with an interval of about ±0.02.
+- **The gain in ranking was confirmed, and it is small** (AUROC +0.007).
+- The comparison is somewhat hard on the candidates. The first row uses settings and a random seed that had looked best on these same validation patients earlier, and averaging five of its fits already lowers it to 0.219. That may explain part of the missing gain, not turn it into a proven one.
+
+### Alarm rules
+
+Each rule reads only the patient's scores so far. The plain threshold gives 0.194.
+
+| Rule | Utility | Difference to the plain threshold, 95% CI |
+|---|---|---|
+| Two high hours in a row | 0.181 | -0.018 to -0.009 |
+| Three high hours in a row | 0.166 | -0.035 to -0.021 |
+| Mean of 3 hours | 0.182 | -0.017 to -0.008 |
+| Smoothed, fast | 0.190 | -0.010 to +0.000 |
+| Smoothed, slow | 0.170 | -0.034 to -0.016 |
+| React to a rise | 0.189 | -0.010 to -0.001 |
+| Half now, half highest so far | 0.173 | -0.031 to -0.011 |
+| Stay on after the first alarm | 0.098 | -0.114 to -0.076 |
+| Second model on the score's path | 0.193 | -0.007 to +0.006 |
+
+No rule is better. The features already contain the last hours, so the score has little left to gain from its own past.
+
+### Why it is hard to go further
+
+- **Missed patients do not look ill yet.** In the hour their label starts, the median heart rate of missed septic patients is 89 and their median SIRS count is 1. Caught patients have a heart rate of 98 and a lower blood pressure.
+- **One in five septic patients (266 of 1,315) is already labelled in the first ICU hour.** Nobody can warn those early.
+- **More patients help, less and less.** With 10%, 25%, 50% and 100% of the training patients the utility is 0.080, 0.145, 0.180 and 0.194.
+
 ## The hazard model
 
 The model estimates the chance that the label turns positive in the current hour, given that it has not yet. It is a logistic regression on the risk set, with ICU time in groups as the baseline and predictors standardised on training patients. Logit and complementary log-log links give the same results because the hourly event rate is only 0.17%.
@@ -307,6 +370,12 @@ python -m sepsis_models.early        # needs all 48-hour runs
 python -m sepsis_models.flexible cv100 curves+flags+extra   # cross-validation, one step
 python -m sepsis_models.flexible final                      # needs the 48-hour LightGBM run
 python -m sepsis_models.adapt final B A                     # from hospital B to A
+python -m sepsis_models.personal                            # features for the wider search
+python -m sepsis_models.explore base personal personal_site xgboost catboost gru
+python -m sepsis_models.alarm_rules personal_site
+python -m sepsis_models.tune 48
+python -m sepsis_models.combine bag tuned                   # also base, personal_site, xgboost, catboost
+python -m sepsis_models.combine confirm
 uv run --with jupyterlab jupyter lab notebooks
 ```
 
