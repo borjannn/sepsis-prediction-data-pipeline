@@ -14,7 +14,7 @@ setup: ## install Python 3.14 and all dependencies
 	$(PY) -m ipykernel install --sys-prefix --name sepsis --display-name sepsis
 
 test: ## linting and unit tests
-	.venv/bin/ruff check src tests
+	.venv/bin/ruff check src tests paper
 	.venv/bin/pytest -q
 
 features: ## analysis table and feature dictionary

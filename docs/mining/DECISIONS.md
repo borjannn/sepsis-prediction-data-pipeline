@@ -4,6 +4,8 @@ What changed after the plan was written, and why. Newest first. The design decis
 
 | Date | What | Why |
 |---|---|---|
+| 2026-12-24 | Slides are built with python-pptx and native charts. | Charts stay editable, and their numbers come from `reports/tables`. |
+| 2026-12-24 | `bayes_fit.csv` was written from the stored record of the final Bayesian run, not from a new run. The code now writes it itself. | The paper quotes a number that was only in the run record. |
 | 2026-12-24 | Added an experiment that was not planned: the recipe "balance the rows, split them at random, fit a random forest" (`validation_recipe.csv`). Exploratory. | Reading arXiv 2407.08107 for task L1 showed that its text describes these steps. It uses training and validation patients only. |
 | 2026-12-24 | Added the model "Logistic, values + missingness, no ICU time" before the validation run. | Task B7 needs it. |
 | 2026-12-24 | The missingness experiment uses 100 trees in every cell. | A fixed number keeps the cells comparable. Cross-validation chose 74 and 79 trees for the two main models with these features. |

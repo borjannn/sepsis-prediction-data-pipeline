@@ -72,3 +72,5 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 [tool.ruff.lint.per-file-ignores]
 # A table of prose, easier to read and edit with one variable per line.
 "src/sepsis_mining/studies/variables.py" = ["E501"]
+# Slide text and speaker notes.
+"paper/slides.py" = ["E501"]

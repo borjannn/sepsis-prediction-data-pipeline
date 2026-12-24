@@ -172,9 +172,9 @@ The formula for $\pi_i(t)$ invites a mistake: insert the hazards of the next six
 
 ![The same fitted hazard model, scored with real future values (leaky) and with current values only (frozen), next to the logistic model. Test patients.](test_leakage.png){#fig-leakage}
 
-With values and missingness features, the leaky version raises the AUROC from 0.775 to 0.797 (+0.022, interval 0.016 to 0.029). Among patients at the same ICU hour the gain is 0.051 (0.037 to 0.066). Without missingness features it is smaller, 0.014 and 0.037. Knowing *that* a test will be ordered in three hours is information too. The honest version performs like the logistic model trained directly on the window target (0.775 and 0.779).
+With values and missingness features, the leaky version raises the AUROC from 0.775 to 0.798 (+0.022, interval 0.016 to 0.029). Among patients at the same ICU hour the gain is 0.051 (0.037 to 0.066). Without missingness features it is smaller, 0.014 and 0.037. Knowing *that* a test will be ordered in three hours is information too. The honest version performs like the logistic model trained directly on the window target (0.775 and 0.779).
 
-The gain looks modest, and that is what makes it dangerous: nobody would become suspicious of 0.797.
+The gain looks modest, and that is what makes it dangerous: nobody would become suspicious of 0.798.
 
 ## Splitting rows instead of patients
 
