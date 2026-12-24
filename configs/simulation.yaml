@@ -1,0 +1,8 @@
+# Rehearsal on synthetic data (PLAN.md, M3)
+seed: 2026
+patients: 4000
+gate_repetitions: 1000
+repetitions: 200
+mechanism_patients: 40000
+pipeline_patients: 20000
+workers: 8

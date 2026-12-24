@@ -1,0 +1,4 @@
+risk,auroc,auprc,mean_abs_error_vs_truth,correlation_with_truth,event_rate,mean_risk,observed_expected,brier,brier_scaled,calibration_intercept,calibration_slope
+true 6-hour risk,0.71826,0.11942,0.00000,1.00000,0.04510,0.04449,1.01379,0.04159,0.03421,0.01484,1.01619
+logistic (window),0.71747,0.11801,0.00303,0.99360,0.04510,0.04629,0.97432,0.04162,0.03353,-0.02819,1.01882
+"hazard, frozen covariates",0.71254,0.11679,0.00915,0.97412,0.04510,0.04247,1.06198,0.04189,0.02741,0.06704,0.75208

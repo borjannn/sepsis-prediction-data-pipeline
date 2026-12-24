@@ -1,0 +1,31 @@
+feature_set,metric,risk,estimate,low,high
+values,auroc,leaky,0.79763,0.77548,0.82093
+values,auroc,frozen,0.78369,0.76153,0.80702
+values,auroc,logistic,0.7754,0.75262,0.79861
+values,auroc,leaky - frozen,0.013947,0.0078499,0.020366
+values,auroc,leaky - logistic,0.022234,0.01468,0.030619
+values,auprc,leaky,0.057287,0.048514,0.074786
+values,auprc,frozen,0.054556,0.046227,0.067475
+values,auprc,logistic,0.053621,0.045592,0.066946
+values,auprc,leaky - frozen,0.0027306,0.00092396,0.0086495
+values,auprc,leaky - logistic,0.0036656,0.0017063,0.0089814
+values,auroc_same_hour,leaky,0.69765,0.66291,0.7344
+values,auroc_same_hour,frozen,0.66884,0.63504,0.7046
+values,auroc_same_hour,logistic,0.66405,0.62975,0.70059
+values,auroc_same_hour,leaky - frozen,0.028802,0.014345,0.042868
+values,auroc_same_hour,leaky - logistic,0.033598,0.018717,0.047751
+values_missingness,auroc,leaky,0.80288,0.78247,0.82425
+values_missingness,auroc,frozen,0.78533,0.76323,0.80743
+values_missingness,auroc,logistic,0.78059,0.75846,0.80264
+values_missingness,auroc,leaky - frozen,0.017547,0.011567,0.023786
+values_missingness,auroc,leaky - logistic,0.022287,0.014376,0.030274
+values_missingness,auprc,leaky,0.057955,0.049349,0.071978
+values_missingness,auprc,frozen,0.054583,0.046553,0.066087
+values_missingness,auprc,logistic,0.054215,0.046284,0.066464
+values_missingness,auprc,leaky - frozen,0.0033715,0.00099605,0.0079356
+values_missingness,auprc,leaky - logistic,0.0037393,0.0014216,0.0079926
+values_missingness,auroc_same_hour,leaky,0.70525,0.67308,0.73977
+values_missingness,auroc_same_hour,frozen,0.6724,0.63992,0.70739
+values_missingness,auroc_same_hour,logistic,0.67367,0.63992,0.70798
+values_missingness,auroc_same_hour,leaky - frozen,0.032849,0.020636,0.045694
+values_missingness,auroc_same_hour,leaky - logistic,0.031575,0.016367,0.045735

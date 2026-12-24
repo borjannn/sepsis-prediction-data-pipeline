@@ -1,0 +1,29 @@
+target,model,metric,arm,estimate,low,high
+y_window,Logistic regression,auroc,patient split,0.78141,0.75578,0.80736
+y_window,Logistic regression,auroc,row split,0.78779,0.76241,0.81281
+y_window,Logistic regression,auroc,inflation,0.0063792,0.0040346,0.0089696
+y_window,Logistic regression,auprc,patient split,0.056158,0.047041,0.069712
+y_window,Logistic regression,auprc,row split,0.056321,0.047523,0.070629
+y_window,Logistic regression,auprc,inflation,0.00016269,-0.0011684,0.0017562
+y_window,Flexible trees,auroc,patient split,0.75644,0.73055,0.77999
+y_window,Flexible trees,auroc,row split,0.96963,0.95841,0.97924
+y_window,Flexible trees,auroc,inflation,0.21319,0.19014,0.23652
+y_window,Flexible trees,auprc,patient split,0.044319,0.037374,0.05399
+y_window,Flexible trees,auprc,row split,0.65573,0.61712,0.6936
+y_window,Flexible trees,auprc,inflation,0.61142,0.57014,0.64778
+y_window,Logistic regression,auroc,"patient split, evaluated on a balanced 50/50 sample",0.77299,,
+y_window,Logistic regression,auprc,"patient split, evaluated on a balanced 50/50 sample",0.78365,,
+sepsis_label,Logistic regression,auroc,patient split,0.8025,0.78381,0.82275
+sepsis_label,Logistic regression,auroc,row split,0.80534,0.78622,0.82535
+sepsis_label,Logistic regression,auroc,inflation,0.0028377,0.00074685,0.0048472
+sepsis_label,Logistic regression,auprc,patient split,0.095594,0.078909,0.12091
+sepsis_label,Logistic regression,auprc,row split,0.098696,0.081025,0.1249
+sepsis_label,Logistic regression,auprc,inflation,0.0031021,0.0010863,0.0050754
+sepsis_label,Flexible trees,auroc,patient split,0.79166,0.77265,0.81197
+sepsis_label,Flexible trees,auroc,row split,0.9815,0.97579,0.98675
+sepsis_label,Flexible trees,auroc,inflation,0.18984,0.17203,0.20682
+sepsis_label,Flexible trees,auprc,patient split,0.079871,0.069272,0.093947
+sepsis_label,Flexible trees,auprc,row split,0.79266,0.76764,0.81743
+sepsis_label,Flexible trees,auprc,inflation,0.71279,0.68809,0.73712
+sepsis_label,Logistic regression,auroc,"patient split, evaluated on a balanced 50/50 sample",0.7957,,
+sepsis_label,Logistic regression,auprc,"patient split, evaluated on a balanced 50/50 sample",0.78954,,

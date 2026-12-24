@@ -1,0 +1,7 @@
+#set par(justify: true)
+#set table(stroke: none, inset: (x: 5pt, y: 3.5pt))
+#show table: set text(size: 8.6pt)
+#show table: set par(justify: false)
+#show figure.caption: set text(size: 9pt)
+#show figure: set block(above: 1.4em, below: 1.4em)
+#show figure.where(kind: table): set figure.caption(position: top)

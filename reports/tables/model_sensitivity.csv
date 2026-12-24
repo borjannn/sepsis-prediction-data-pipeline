@@ -1,0 +1,4 @@
+check,target,auroc_main,auroc_changed,same_hour_auroc_main,same_hour_auroc_changed,largest_coefficient_change,feature,sign_changes_above_2_se,largest_baseline_change,baseline_group
+D2: last 6 hours of non-septic patients count as 0,window,0.78059,0.78315,0.67367,0.67541,0.043754,never_lactate,0,0.83948,49-59 h
+D4: patients positive at first record and first rows included,hazard,0.78348,0.77066,0.67518,0.66049,0.19796,n_vitals,0,0.32538,0-6 h
+D10: values carried forward without a time limit,hazard,0.78348,0.78366,0.67518,0.67574,0.028869,never_ph,0,0.0055688,7-12 h

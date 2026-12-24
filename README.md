@@ -1,10 +1,10 @@
-# Sepsis Data Warehouse — ETL Pipeline for PhysioNet/CinC 2019
+# Sepsis: data warehouse and data mining on PhysioNet/CinC 2019
 
 An end-to-end **ETL pipeline and data warehouse** built on the [PhysioNet/Computing in Cardiology Challenge 2019](https://physionet.org/content/challenge-2019/1.0.0/) dataset: hourly ICU records of ~40,000 patients from two hospitals, labelled for **sepsis**.
 
 The project has two parts:
-- **Data Warehouses project (this repository's focus):** extract the raw data, clean and transform it, and load it into a PostgreSQL warehouse with a star schema, data-quality checks and analytical (OLAP) views.
-- **Data Mining project (later):** uses the warehouse's **leakage-safe, ML-ready feature mart** to build models for **early sepsis prediction**.
+- **Data warehouse:** extract the raw data, clean and transform it, and load it into a PostgreSQL warehouse with a star schema, data-quality checks and analytical (OLAP) views.
+- **Data mining:** an interpretable hazard model for early sepsis warning, and five controlled experiments that show how results on this dataset can mislead. See [Data mining study](#data-mining-study).
 
 > **Status:** all stages implemented and tested on the full dataset. See [`docs/README.md`](docs/README.md) (overview), [`docs/PROJECT.md`](docs/PROJECT.md) (how it works, and next steps for data mining), [`docs/SETUP.md`](docs/SETUP.md) (setup) and [`docs/data_profile.md`](docs/data_profile.md) (data profile).
 
@@ -20,7 +20,35 @@ python -m sepsis_pipeline run-all   # extract -> bronze -> profile -> dbt build 
 
 (`python -m sepsis_pipeline` and the `sepsis` command are the same CLI.)
 
-## What it produces (full dataset)
+## Data mining study
+
+**Main finding.** In the public data, records of patients without sepsis almost never go past ICU hour 60. A rule that alarms for everyone from hour 54, without looking at the patient, earns a challenge utility of 0.281 on our test patients. Our logistic model earns 0.343, and boosted trees with 262 features 0.349.
+
+| Read | What it is |
+|---|---|
+| [`paper/paper.pdf`](paper/paper.pdf) ([source](paper/paper.md)) | The paper |
+| [`paper/slides.pptx`](paper/slides.pptx) | The talk, with speaker notes |
+| [`notebooks/`](notebooks) | Exploration, simulation, models, pitfalls, evaluation, all executed |
+| [`docs/mining/PLAN.md`](docs/mining/PLAN.md) | Plan, design decisions, tasks and status |
+| [`docs/mining/LITERATURE.md`](docs/mining/LITERATURE.md) | What earlier teams decided |
+| [`docs/mining/VARIABLES.md`](docs/mining/VARIABLES.md) | Variable dictionary |
+| [`docs/mining/HOW_WE_WORK.md`](docs/mining/HOW_WE_WORK.md), [`DECISIONS.md`](docs/mining/DECISIONS.md) | Working rules, and what changed along the way |
+| [`reports/`](reports) | Every table and figure |
+| [`docs/MODELLING.md`](docs/MODELLING.md) | A second, separately written study: more models, training on the first 48 hours, and transfer between hospitals |
+
+**Reproduce it.** Run the pipeline first (it writes `exports/`), then:
+
+```bash
+make setup      # Python 3.14 environment with the mining packages
+make test       # lint and tests
+make all        # features, exploration, simulation, models, Bayesian model, validation
+make notebooks  # execute the notebooks
+make paper      # paper and slides; needs pandoc and typst
+```
+
+`make help` lists the single stages. The test patients were scored once. To repeat that run, set `final: true` in `configs/final.yaml` and run `make test-run`. Each run writes its commit, configuration, data version and seed to `results/`.
+
+## What the pipeline produces (full dataset)
 
 | Layer | Contents |
 |---|---|
@@ -62,12 +90,17 @@ PhysioNet S3 ─► Extract ─► Bronze (raw) ─► Silver (clean + features)
 
 ---
 
-## Repository layout (target)
+## Repository layout
 
 ```
 ├── README.md
 ├── docs/                 # README.md, PROJECT.md, SETUP.md, generated data profile
 ├── docker-compose.yml    # PostgreSQL 18 + TimescaleDB
+├── src/sepsis_mining/    # Python: targets, hazard model, simulation, experiments, evaluation
+├── src/sepsis_models/    # Python: the second study (docs/MODELLING.md)
+├── notebooks/, reports/  # Executed notebooks; all result tables and figures
+├── paper/                # Paper and slides
+├── configs/              # Settings of the mining runs
 ├── src/sepsis_pipeline/  # Python: extract, bronze load, profiling, export, CLI
 ├── dbt/sepsis_dw/        # dbt: staging → silver → gold → marts, seeds, tests
 ├── sql/                  # DB init scripts and the TimescaleDB add-on

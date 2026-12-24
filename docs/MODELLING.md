@@ -2,6 +2,8 @@
 
 What was tried, what it scored on patients no model had seen, and what the scores do and do not mean. Code: `src/sepsis_models/`. The data and its preparation are described in [PROJECT.md](PROJECT.md).
 
+This is a second study, written separately from the [main data mining study](mining/PLAN.md) and its paper (`src/sepsis_mining/`). Both use the same patient split, but features, targets, training rows and thresholds differ, so scores from the two should not be compared row by row. The test patients were scored in both studies, and more than once in this one. The commits named below are from before the package was renamed from `sepsis_mining` to `sepsis_models`.
+
 ## Main findings
 
 1. **Best models:** LightGBM on the challenge label and an ensemble of four models tie on the test patients (utility 0.427, AUROC 0.85).
@@ -228,7 +230,7 @@ About five in six alarmed patients never develop sepsis. The median first alarm 
 ## Reproduce
 
 ```powershell
-uv sync --extra dev --extra mining
+uv sync --extra dev --extra models
 python -m sepsis_models.download     # 255 MB from PhysioNet, no database needed
 python -m sepsis_models.data         # features, labels, splits
 python -m sepsis_models.run --model hazard_logit lgbm_window

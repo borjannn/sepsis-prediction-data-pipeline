@@ -194,6 +194,7 @@ def test_pipeline_recovers_the_simulated_hazard():
 
 
 def test_gru_is_causal():
+    pytest.importorskip("torch")  # only installed with the "models" extra
     from sepsis_models import gru
 
     net = gru.Net(5)

@@ -1,0 +1,10 @@
+characteristic,A,B
+Patients,14236,14001
+"Septic, %",8.8,5.7
+"Age, median (IQR)",64.7 (52.3-75.8),62.0 (50.0-72.0)
+"Male, %",58.4,54.1
+"Hours in hospital before ICU, median (IQR)",2.8 (0.0-34.3),8.4 (3.4-51.2)
+"Hours recorded, median (IQR)",39.0 (25.0-47.0),38.0 (23.0-47.0)
+"Hours recorded, 99th percentile",134.0,131.0
+"Record starts after ICU hour 1, %",36.5,6.4
+"Hour of first positive label, median",28.0,28.0
