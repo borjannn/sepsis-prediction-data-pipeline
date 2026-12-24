@@ -12,4 +12,10 @@ What changed after the plan was written, and why. Newest first. The design decis
 
 ## Test runs
 
-None yet. The test split is locked until `configs/final.yaml` says `final: true`.
+| Date | Run | Unlocked in commit | Notes |
+|---|---|---|---|
+| 2026-12-24 | `20261224T023654_test_3ca4`, plus one run per experiment (`test_leakage`, `test_missingness`, `test_time_artefact`, `test_calibration_study`, `test_alarm_study`) | `121cdcc` | First and only run. Nothing was changed after seeing the results. |
+
+The split was locked again afterwards. To reproduce the test tables, set `final: true` in `configs/final.yaml` and run `make test-run`.
+
+**What did not hold up.** On validation patients, missingness features raised the AUROC of the logistic model in hospital A by 0.020 (0.004 to 0.037). On test patients the gain was 0.006 (−0.008 to 0.020). The paper reports the test result.

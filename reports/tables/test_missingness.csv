@@ -1,0 +1,81 @@
+model,train,test,metric,feature_set,estimate,low,high
+logistic,A,A,auroc,gain from missingness,0.0058036,-0.0082369,0.020395
+logistic,A,A,auroc,missingness,0.74881,0.71845,0.77895
+logistic,A,A,auroc,values,0.77116,0.74335,0.79833
+logistic,A,A,auroc,values_missingness,0.77696,0.74772,0.80574
+logistic,A,B,auroc,gain from missingness,-0.00064535,-0.019757,0.018458
+logistic,A,B,auroc,missingness,0.69957,0.6524,0.74528
+logistic,A,B,auroc,values,0.72842,0.68386,0.77377
+logistic,A,B,auroc,values_missingness,0.72777,0.68327,0.77056
+logistic,"A, reduced",A,auroc,gain from missingness,0.0090367,-0.0045022,0.022783
+logistic,"A, reduced",A,auroc,missingness,0.75577,0.72518,0.78458
+logistic,"A, reduced",A,auroc,values,0.77254,0.74279,0.79868
+logistic,"A, reduced",A,auroc,values_missingness,0.78157,0.75373,0.80925
+logistic,"A, reduced",B,auroc,gain from missingness,-0.0018811,-0.020346,0.016004
+logistic,"A, reduced",B,auroc,missingness,0.70823,0.66334,0.75113
+logistic,"A, reduced",B,auroc,values,0.73459,0.69081,0.7792
+logistic,"A, reduced",B,auroc,values_missingness,0.73271,0.69101,0.776
+logistic,B,A,auroc,gain from missingness,0.00096327,-0.010965,0.012768
+logistic,B,A,auroc,missingness,0.73038,0.69718,0.76338
+logistic,B,A,auroc,values,0.76144,0.73159,0.79078
+logistic,B,A,auroc,values_missingness,0.7624,0.73282,0.78981
+logistic,B,B,auroc,gain from missingness,-0.0004347,-0.012759,0.012175
+logistic,B,B,auroc,missingness,0.73268,0.68749,0.77321
+logistic,B,B,auroc,values,0.77534,0.73859,0.81387
+logistic,B,B,auroc,values_missingness,0.7749,0.74012,0.81117
+logistic,A,A,auroc_same_hour,gain from missingness,0.00015804,-0.027291,0.029111
+logistic,A,A,auroc_same_hour,missingness,0.60227,0.55628,0.64954
+logistic,A,A,auroc_same_hour,values,0.65536,0.61687,0.69396
+logistic,A,A,auroc_same_hour,values_missingness,0.65552,0.61149,0.70007
+logistic,A,B,auroc_same_hour,gain from missingness,-0.0026477,-0.040104,0.034644
+logistic,A,B,auroc_same_hour,missingness,0.531,0.47096,0.58694
+logistic,A,B,auroc_same_hour,values,0.61939,0.5556,0.678
+logistic,A,B,auroc_same_hour,values_missingness,0.61675,0.55812,0.66899
+logistic,"A, reduced",A,auroc_same_hour,gain from missingness,0.0093814,-0.015035,0.035499
+logistic,"A, reduced",A,auroc_same_hour,missingness,0.6029,0.55682,0.64937
+logistic,"A, reduced",A,auroc_same_hour,values,0.64631,0.60604,0.68788
+logistic,"A, reduced",A,auroc_same_hour,values_missingness,0.6557,0.61348,0.699
+logistic,"A, reduced",B,auroc_same_hour,gain from missingness,-0.00087438,-0.033285,0.028457
+logistic,"A, reduced",B,auroc_same_hour,missingness,0.53887,0.48404,0.58763
+logistic,"A, reduced",B,auroc_same_hour,values,0.61327,0.55457,0.67381
+logistic,"A, reduced",B,auroc_same_hour,values_missingness,0.6124,0.55305,0.66824
+logistic,B,A,auroc_same_hour,gain from missingness,-0.0028083,-0.027013,0.022897
+logistic,B,A,auroc_same_hour,missingness,0.56033,0.51174,0.60679
+logistic,B,A,auroc_same_hour,values,0.63526,0.59233,0.67787
+logistic,B,A,auroc_same_hour,values_missingness,0.63245,0.58874,0.67219
+logistic,B,B,auroc_same_hour,gain from missingness,-0.0044532,-0.032157,0.02386
+logistic,B,B,auroc_same_hour,missingness,0.57199,0.51639,0.62932
+logistic,B,B,auroc_same_hour,values,0.66557,0.60732,0.71856
+logistic,B,B,auroc_same_hour,values_missingness,0.66112,0.60211,0.71125
+trees,A,A,auroc,gain from missingness,0.0057725,-0.0062441,0.018617
+trees,A,A,auroc,missingness,0.76448,0.73518,0.79367
+trees,A,A,auroc,values,0.80035,0.77563,0.82507
+trees,A,A,auroc,values_missingness,0.80612,0.78055,0.83111
+trees,A,B,auroc,gain from missingness,0.0067878,-0.0064638,0.019718
+trees,A,B,auroc,missingness,0.70733,0.66028,0.75256
+trees,A,B,auroc,values,0.73343,0.68585,0.78108
+trees,A,B,auroc,values_missingness,0.74022,0.69153,0.78644
+trees,B,A,auroc,gain from missingness,-0.013941,-0.028132,-0.00026703
+trees,B,A,auroc,missingness,0.72139,0.68565,0.7542
+trees,B,A,auroc,values,0.74626,0.71646,0.77461
+trees,B,A,auroc,values_missingness,0.73232,0.69937,0.76266
+trees,B,B,auroc,gain from missingness,0.0077226,-0.0045448,0.019574
+trees,B,B,auroc,missingness,0.73695,0.69337,0.77912
+trees,B,B,auroc,values,0.78147,0.74459,0.82079
+trees,B,B,auroc,values_missingness,0.78919,0.75116,0.82495
+trees,A,A,auroc_same_hour,gain from missingness,-0.0080119,-0.028004,0.012158
+trees,A,A,auroc_same_hour,missingness,0.63697,0.59464,0.68158
+trees,A,A,auroc_same_hour,values,0.71787,0.67973,0.75367
+trees,A,A,auroc_same_hour,values_missingness,0.70985,0.67067,0.75147
+trees,A,B,auroc_same_hour,gain from missingness,0.014951,-0.0079798,0.035723
+trees,A,B,auroc_same_hour,missingness,0.56056,0.50468,0.61153
+trees,A,B,auroc_same_hour,values,0.61326,0.54044,0.68006
+trees,A,B,auroc_same_hour,values_missingness,0.62821,0.55608,0.69891
+trees,B,A,auroc_same_hour,gain from missingness,-0.024943,-0.050881,-0.00038993
+trees,B,A,auroc_same_hour,missingness,0.55212,0.50551,0.59395
+trees,B,A,auroc_same_hour,values,0.62568,0.58341,0.6667
+trees,B,A,auroc_same_hour,values_missingness,0.60074,0.55467,0.64332
+trees,B,B,auroc_same_hour,gain from missingness,0.010198,-0.0099346,0.028219
+trees,B,B,auroc_same_hour,missingness,0.59624,0.54359,0.64576
+trees,B,B,auroc_same_hour,values,0.68635,0.62286,0.74777
+trees,B,B,auroc_same_hour,values_missingness,0.69654,0.63524,0.7573
