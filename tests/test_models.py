@@ -193,11 +193,13 @@ def test_pipeline_recovers_the_simulated_hazard():
     assert np.abs(z).max() < 3.5, dict(zip(simulate.TERMS, z.round(1), strict=True))
 
 
-def test_gru_is_causal():
+@pytest.mark.parametrize("kind", ["Net", "Convolutions", "Attention"])
+def test_gru_is_causal(kind):
     pytest.importorskip("torch")  # only installed with the "models" extra
     from sepsis_models import gru
 
-    net = gru.Net(5)
+    make = getattr(gru, kind)
+    net = make(5)
     X = np.random.default_rng(5).normal(size=(30, 5)).astype(np.float32)
     Y = X.copy()
     Y[20:] = 9
@@ -303,3 +305,30 @@ def test_rescale_moves_local_values_to_home():
     np.testing.assert_allclose(out[:, 0].mean(), home[:, 0].mean(), atol=1e-6)
     np.testing.assert_allclose(out[:, 0].std(), home[:, 0].std(), atol=1e-6)
     np.testing.assert_array_equal(out[:, 1], away[:, 1])
+
+
+def test_personal_features_never_use_later_hours():
+    from sepsis_models.personal import build_personal
+
+    raw = fake_raw(20, seed=3)
+    whole = build_personal(raw)
+    hour = pl.col("ICULOS").rank("ordinal").over("patient_id")
+    cut = build_personal(raw.filter(hour <= 7))
+    same = whole.join(cut.select("patient_id", "iculos"), on=["patient_id", "iculos"], how="semi")
+    assert cut.height == 140
+    a, b = (d.drop("patient_id", "iculos").to_numpy() for d in (cut, same))
+    np.testing.assert_allclose(a, b, rtol=1e-4, atol=1e-4)
+
+
+def test_alarm_rules_use_only_earlier_scores_of_the_same_patient():
+    from sepsis_models.alarm_rules import history
+
+    rng = np.random.default_rng(4)
+    labels = pl.DataFrame({"patient_id": ["a"] * 12 + ["b"] * 9, "row": [*range(12), *range(9)]})
+    score = rng.uniform(0.01, 0.5, 21)
+    changed = score.copy()
+    changed[7:12] = 0.9  # later hours of patient a
+    one, two = history(labels, score).to_numpy(), history(labels, changed).to_numpy()
+    same = np.r_[0:7, 12:21]
+    np.testing.assert_allclose(one[same], two[same])
+    assert not np.allclose(one[7:12], two[7:12])

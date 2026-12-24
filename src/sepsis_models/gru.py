@@ -16,6 +16,43 @@ class Net(nn.Module):
         return self.out(self.rnn(self.inp(x))[0]).squeeze(-1)
 
 
+class Convolutions(nn.Module):
+    """Causal temporal convolutions: each output sees the current and earlier hours only."""
+
+    def __init__(self, d, hidden=64, dropout=0.3):
+        super().__init__()
+        self.inp = nn.Sequential(nn.Linear(d, hidden), nn.ReLU(), nn.Dropout(dropout))
+        self.reach = [1, 2, 4, 8]
+        self.convs = nn.ModuleList(nn.Conv1d(hidden, hidden, 3, dilation=k) for k in self.reach)
+        self.drop = nn.Dropout(dropout)
+        self.out = nn.Linear(hidden, 1)
+
+    def forward(self, x):
+        h = self.inp(x).transpose(1, 2)
+        for k, conv in zip(self.reach, self.convs, strict=True):
+            h = h + self.drop(torch.relu(conv(nn.functional.pad(h, (2 * k, 0)))))
+        return self.out(h.transpose(1, 2)).squeeze(-1)
+
+
+class Attention(nn.Module):
+    """A small transformer that may only look back."""
+
+    def __init__(self, d, hidden=64, dropout=0.3):
+        super().__init__()
+        self.inp = nn.Sequential(nn.Linear(d, hidden), nn.ReLU(), nn.Dropout(dropout))
+        self.place = nn.Parameter(torch.zeros(400, hidden))
+        layer = nn.TransformerEncoderLayer(
+            hidden, 4, 2 * hidden, dropout, batch_first=True, norm_first=True
+        )
+        self.body = nn.TransformerEncoder(layer, 2, enable_nested_tensor=False)
+        self.out = nn.Linear(hidden, 1)
+
+    def forward(self, x):
+        n = x.shape[1]
+        ahead = torch.triu(torch.ones(n, n, dtype=torch.bool, device=x.device), 1)
+        return self.out(self.body(self.inp(x) + self.place[:n], mask=ahead)).squeeze(-1)
+
+
 def stays(codes):
     edges = np.flatnonzero(np.r_[True, codes[1:] != codes[:-1], True])
     return list(zip(edges[:-1], edges[1:], strict=True))
@@ -56,12 +93,12 @@ def predict(net, X, codes, size=256):
     return out
 
 
-def fit(X, y, codes, Xt, yt, codes_t, metric, seed=0, epochs=15, patience=3, log=print):
+def fit(X, y, codes, Xt, yt, codes_t, metric, seed=0, epochs=15, patience=3, log=print, make=Net):
     """y may contain NaN (hour outside the risk set): the hour is seen but not scored."""
     torch.manual_seed(seed)
     torch.set_num_threads(4)
     rng = np.random.default_rng(seed)
-    net = Net(X.shape[1])
+    net = make(X.shape[1])
     opt = torch.optim.AdamW(net.parameters(), lr=2e-3, weight_decay=1e-2)
     segs, best, state, bad = stays(codes), -np.inf, None, 0
     for epoch in range(epochs):
