@@ -96,11 +96,11 @@ def simulate_cohort(p: SimParams, rng: np.random.Generator) -> pl.DataFrame:
         "true_hazard": h[i, j],
     }).with_columns(pl.col("patient_id").cast(pl.Int32), pl.col("hour").cast(pl.Int32))  # fmt: skip
     if p.observe_prob < 1:
-        seen = [pl.Series(rng.random(df.height) < p.observe_prob) for _ in range(2)]
-        df = df.with_columns(
-            pl.when(s).then(pl.col(c)).forward_fill().over("patient_id").alias(c)
-            for c, s in zip(("x_1", "x_2"), seen, strict=True)
-        )
+        # keep a value only in some hours, then carry the last one forward
+        for c in ("x_1", "x_2"):
+            seen = pl.Series(rng.random(df.height) < p.observe_prob)
+            df = df.with_columns(pl.when(seen).then(pl.col(c)).alias(c))
+        df = df.with_columns(pl.col("x_1", "x_2").forward_fill().over("patient_id"))
     return add_targets(df)
 
 

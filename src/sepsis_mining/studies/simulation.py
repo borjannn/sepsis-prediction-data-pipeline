@@ -187,8 +187,8 @@ def whole_pipeline(n: int, seed: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     return pl.DataFrame(out), pl.DataFrame(leak)
 
 
-def run(config: str = "simulation") -> dict[str, bool]:
-    cfg = load_config(config)
+def run(config: str = "simulation", **override) -> dict[str, bool]:
+    cfg = load_config(config) | override
     base = SimParams(n=cfg["patients"])
     scenarios = {
         "correct": base,
