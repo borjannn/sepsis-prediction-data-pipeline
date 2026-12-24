@@ -33,15 +33,15 @@ def time_artefact(r: Run, split: str) -> pl.DataFrame:
     fig, (a, b) = plots.grid(1, 2, width=10.5, height=3.6, sharey=True)
     y = np.arange(table.height)[::-1]
     for metric, color, name, shift in (
-        ("auroc", plots.BLUE, "AUROC", 0.12),
-        ("auroc_same_hour", plots.ORANGE, "Same-hour AUROC", -0.12),
+        ("auroc", plots.BLUE, "All pairs", 0.12),
+        ("auroc_same_hour", plots.ORANGE, "Pairs at the same ICU hour", -0.12),
     ):
         plots.dots(a, y + shift, table[metric], table[f"{metric}_low"], table[f"{metric}_high"],
                    color, name)  # fmt: skip
     plots.reference(a, 0.5, None, axis="x")
     a.set_yticks(y, table["label"])
-    a.set(title="Ranking: all pairs against pairs at the same ICU hour", xlabel="95% interval")
-    a.legend(loc="lower left")
+    a.set(title="Ranking of the 6-hour target", xlabel="AUROC with 95% interval")
+    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncols=2)
     # contributions can be negative, so positive and negative parts are stacked separately
     positive, negative = np.zeros(table.height), np.zeros(table.height)
     for column, (name, color) in PERIODS.items():

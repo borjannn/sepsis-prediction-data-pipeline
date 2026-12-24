@@ -54,6 +54,12 @@ def dots(ax: Axes, y, x, low, high, color: str, label: str | None = None, marker
     ax.plot(x, y, marker, color=color, mec="white", mew=1, ms=7, zorder=3, label=label)
 
 
+def legend_below(fig: Figure, ax: Axes) -> None:
+    """One legend under all panels, where it cannot cover data."""
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=len(labels))
+
+
 def save(fig: Figure, name: str) -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / f"{name}.png")

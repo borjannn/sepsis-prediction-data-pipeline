@@ -150,7 +150,8 @@ def run(config: str = "bayes") -> None:
                     "prior_scale": scale, "term": name, "posterior_mean": theta[:, j].mean(),
                     "posterior_sd": theta[:, j].std(), "low": low, "high": high,
                     "rhat": float(az.rhat(c)), "ess_bulk": float(az.ess(c)),
-                    "ess_tail": float(az.ess(c, method="tail", prob=(0.05, 0.95))), "divergences": divergent,
+                    "ess_tail": float(az.ess(c, method="tail", prob=(0.05, 0.95))),
+                    "divergences": divergent,
                     "mle": mle.fit.coef[j], "mle_se": mle.fit.se[j],
                 })  # fmt: skip
             if main is None:

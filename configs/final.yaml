@@ -1,0 +1,151 @@
+# Choices made on validation patients (E2). Written by `sepsis_mining validate`.
+# `final: true` allows the test split to be scored; set it by hand, once (PLAN.md §9).
+final: false
+bootstrap: 1000
+seed: 2026
+data_version: v1_20261223_capped_569e47b99d
+models:
+  sirs:
+    policy: latched
+    threshold: 0.75
+    validation_utility_hourly: 0.08018379255466859
+    validation_utility_latched: 0.14052173370394577
+    burden_thresholds:
+      '0.1': 0.75
+      '0.2': 0.75
+  hour_rule:
+    policy: hourly
+    threshold: 0.16071428571428573
+    validation_utility_hourly: 0.28183761350522746
+    validation_utility_latched: 0.28183761350522746
+    burden_thresholds:
+      '0.1': 0.15773809523809523
+      '0.2': 0.14583333333333334
+  logit_time:
+    policy: hourly
+    threshold: 0.03807434176561903
+    validation_utility_hourly: 0.27591194183553736
+    validation_utility_latched: 0.27591194183553736
+    burden_thresholds:
+      '0.1': 0.03807434176561903
+      '0.2': 0.03807434176561903
+  logit_values:
+    policy: hourly
+    threshold: 0.010570330519401237
+    validation_utility_hourly: 0.31347005959948315
+    validation_utility_latched: 0.30469466720688954
+    burden_thresholds:
+      '0.1': 0.036868510979941885
+      '0.2': 0.023078184639999225
+  logit_vm:
+    policy: hourly
+    threshold: 0.013569344201550062
+    validation_utility_hourly: 0.3199418042247451
+    validation_utility_latched: 0.31861640715156886
+    burden_thresholds:
+      '0.1': 0.03623329605646673
+      '0.2': 0.02232023419874064
+  logit_vm_notime:
+    policy: latched
+    threshold: 0.025998754715898676
+    validation_utility_hourly: 0.22012044809206088
+    validation_utility_latched: 0.25431631666004473
+    burden_thresholds:
+      '0.1': 0.030936031571692026
+      '0.2': 0.02121845091017323
+  hazard_time:
+    policy: hourly
+    threshold: 0.026161832649564065
+    validation_utility_hourly: 0.2818376135052391
+    validation_utility_latched: 0.2818376135052391
+    burden_thresholds:
+      '0.1': 0.016330743263404446
+      '0.2': 0.016330743263404446
+  hazard_values:
+    policy: latched
+    threshold: 0.018831587962668705
+    validation_utility_hourly: 0.3206821231314063
+    validation_utility_latched: 0.32700954847539326
+    burden_thresholds:
+      '0.1': 0.026880294447234943
+      '0.2': 0.016980761220905416
+  hazard_vm:
+    policy: latched
+    threshold: 0.021406923950945345
+    validation_utility_hourly: 0.33322073829031373
+    validation_utility_latched: 0.33454613536337735
+    burden_thresholds:
+      '0.1': 0.027704009841305166
+      '0.2': 0.0179858419558262
+  cloglog_values:
+    policy: latched
+    threshold: 0.01879715245615421
+    validation_utility_hourly: 0.3200947046522969
+    validation_utility_latched: 0.32795035416703755
+    burden_thresholds:
+      '0.1': 0.026761566266184977
+      '0.2': 0.016936775991807096
+  cloglog_vm:
+    policy: latched
+    threshold: 0.02040936380862335
+    validation_utility_hourly: 0.3329266389986413
+    validation_utility_latched: 0.3346912347486061
+    burden_thresholds:
+      '0.1': 0.027694463749892928
+      '0.2': 0.017952516329907575
+  logit_values_48:
+    policy: latched
+    threshold: 0.012944728585599398
+    validation_utility_hourly: 0.17262302243596156
+    validation_utility_latched: 0.20017006272064497
+    burden_thresholds:
+      '0.1': 0.017550579775290575
+      '0.2': 0.013337420606873112
+  logit_vm_48:
+    policy: latched
+    threshold: 0.019060019947960163
+    validation_utility_hourly: 0.20840796330411024
+    validation_utility_latched: 0.21477907448448214
+    burden_thresholds:
+      '0.1': 0.019735421303813963
+      '0.2': 0.01452439096266081
+  hazard_values_48:
+    policy: latched
+    threshold: 0.014145626106550013
+    validation_utility_hourly: 0.1737237494931259
+    validation_utility_latched: 0.21006568477568227
+    burden_thresholds:
+      '0.1': 0.01713158296021744
+      '0.2': 0.013054004839147426
+  hazard_vm_48:
+    policy: latched
+    threshold: 0.014475559732776588
+    validation_utility_hourly: 0.19980887446578935
+    validation_utility_latched: 0.22978047867222112
+    burden_thresholds:
+      '0.1': 0.020276519058760267
+      '0.2': 0.014467957870111237
+  lgbm_values:
+    policy: hourly
+    threshold: 0.013014998933501365
+    validation_utility_hourly: 0.35058117764479246
+    validation_utility_latched: 0.3257754235960133
+    burden_thresholds:
+      '0.1': 0.0328525051835117
+      '0.2': 0.021847567755021155
+  lgbm_vm:
+    policy: hourly
+    threshold: 0.013773686935285391
+    validation_utility_hourly: 0.3499212094730529
+    validation_utility_latched: 0.33983212157083986
+    burden_thresholds:
+      '0.1': 0.03359864719153192
+      '0.2': 0.021974571014859515
+  lgbm_all:
+    policy: latched
+    threshold: 0.027258128974567367
+    validation_utility_hourly: 0.33873529503509386
+    validation_utility_latched: 0.34498002933162814
+    burden_thresholds:
+      '0.1': 0.04026557997968131
+      '0.2': 0.023674764047859544

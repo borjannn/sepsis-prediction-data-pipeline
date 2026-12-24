@@ -77,24 +77,31 @@ def leakage(r: Run, split: str, reps: int = 1000) -> pl.DataFrame:
                 gap = _row(points["leaky"] - points[other], samples["leaky"] - samples[other])
                 out.append(key | {"risk": f"leaky - {other}"} | gap)
     table = save_table(r, pl.DataFrame(out), f"{split}_leakage")
-    fig, axes = plots.grid(1, 3, width=10, height=2.5, sharey=True)
-    names = {"leaky": "Leaky: real future values", "frozen": "Honest: values frozen",
-             "logistic": "Honest: logistic model"}  # fmt: skip
-    for ax, (metric, title) in zip(axes, (("auroc", "AUROC"), ("auprc", "AUPRC"),
-                                          ("auroc_same_hour", "Same-hour AUROC")),
-                                    strict=True):  # fmt: skip
-        for fs, color, shift in (
-            ("values", plots.BLUE, 0.13),
-            ("values_missingness", plots.ORANGE, -0.13),
-        ):
-            d = table.filter(pl.col("metric") == metric, pl.col("feature_set") == fs,
-                             pl.col("risk").is_in(list(names)))  # fmt: skip
-            position = np.array([2 - list(names).index(k) for k in d["risk"]]) + shift
-            plots.dots(ax, position, d["estimate"], d["low"], d["high"], color, SET_LABEL[fs])
-        ax.set_yticks([2, 1, 0], list(names.values()))
-        ax.set_ylim(-0.6, 2.6)
+    fig, axes = plots.grid(1, 3, width=11, height=2.7)
+    names = {
+        "leaky": "Leaky: real future values",
+        "frozen": "Honest: values frozen",
+        "logistic": "Honest: logistic model",
+    }
+    metrics = {"auroc": "AUROC", "auroc_same_hour": "Same-hour AUROC", "auprc": "AUPRC"}
+
+    def panel(ax, rows: list[pl.Expr], labels: list[str], title: str) -> None:
+        for fs, color, shift in SET_STYLE:
+            for i, row in enumerate(rows):
+                e = table.filter(row, pl.col("feature_set") == fs).row(0, named=True)
+                plots.dots(ax, [-i + shift], [e["estimate"]], e["low"], e["high"], color,
+                           SET_LABEL[fs] if i == 0 else None)  # fmt: skip
+        ax.set_yticks([-i for i in range(len(rows))], labels)
+        ax.set_ylim(-len(rows) + 0.4, 0.6)
         ax.set_title(title)
-    axes[0].legend(loc="lower right")
+
+    for ax, metric in zip(axes, ("auroc", "auroc_same_hour"), strict=False):
+        rows = [(pl.col("metric") == metric) & (pl.col("risk") == k) for k in names]
+        panel(ax, rows, list(names.values()) if ax is axes[0] else [""] * 3, metrics[metric])
+    rows = [(pl.col("metric") == m) & (pl.col("risk") == "leaky - frozen") for m in metrics]
+    panel(axes[2], rows, list(metrics.values()), "Leaky minus frozen, same patients")
+    plots.reference(axes[2], 0, None, axis="x")
+    plots.legend_below(fig, axes[0])
     plots.save(fig, f"{split}_leakage")
     return table
 
@@ -182,7 +189,7 @@ def row_split(r: Run, n_rows: int = 400_000, reps: int = 1000) -> pl.DataFrame:
                            f"{arm.capitalize()}" if i == 0 else None)  # fmt: skip
         ax.set_yticks([3, 2, 1, 0], labels)
         ax.set_title(title)
-    axes[1].legend(loc="upper right")
+    plots.legend_below(fig, axes[1])
     plots.save(fig, "validation_row_split")
     return table
 
@@ -275,7 +282,7 @@ def missingness(r: Run, split: str, reps: int = 1000) -> pl.DataFrame:
         ax.axvline(0, color=plots.MUTED, lw=1.2, ls=(0, (5, 3)), zorder=1)
         ax.set_yticks([3, 2, 1, 0], [f"Train {a}, test {b}" for a, b in cells])
         ax.set_title(title)
-    axes[0].legend(loc="lower left", fontsize=7.5)
+    plots.legend_below(fig, axes[0])
     plots.save(fig, f"{split}_missingness")
     return table
 
