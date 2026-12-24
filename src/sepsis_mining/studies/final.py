@@ -8,9 +8,9 @@ from sepsis_mining.runs import start_run
 from sepsis_mining.studies import behaviour, evaluation, pitfalls
 
 
-def experiments(split: str) -> None:
+def experiments(split: str, config: str = "final") -> None:
     """All pitfall scorings on one split. For the test split only final_run() may call this."""
-    if split == "test" and load_config("final").get("final") is not True:
+    if split == "test" and load_config(config).get("final") is not True:
         raise PermissionError("test split is locked")
     _, version = load_table()
     for study in (pitfalls.leakage, pitfalls.missingness, behaviour.time_artefact,

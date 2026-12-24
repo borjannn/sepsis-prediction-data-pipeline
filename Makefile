@@ -11,6 +11,7 @@ help: ## this list
 
 setup: ## install Python 3.14 and all dependencies
 	uv sync --extra dev --extra mining
+	$(PY) -m ipykernel install --sys-prefix --name sepsis --display-name sepsis
 
 test: ## linting and unit tests
 	.venv/bin/ruff check src tests
