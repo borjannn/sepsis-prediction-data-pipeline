@@ -1,5 +1,7 @@
 """Modelling-layer tests: no look-ahead, correct utility, correct targets, known truth recovered."""
 
+import json
+
 import numpy as np
 import polars as pl
 import pytest
@@ -202,3 +204,51 @@ def test_gru_is_causal():
     np.testing.assert_allclose(
         gru.predict(net, X, codes)[:20], gru.predict(net, Y, codes)[:20], atol=1e-6
     )
+
+
+@pytest.mark.parametrize("model", ["hazard_logit", "lgbm_label"])
+def test_max_hours_ignores_everything_later(model, tmp_path, monkeypatch):
+    """Scrambling features and labels after the cutoff must not change the model or threshold."""
+    from sepsis_mining import run as runner
+
+    raw = fake_raw(300)
+    labels = make_labels(raw)
+    patient = labels["patient_id"].rle_id()
+    labels = labels.with_columns(
+        pl.when(patient % 5 == 4)
+        .then(pl.lit("validation"))
+        .otherwise(pl.lit("train"))
+        .alias("split"),
+        (patient % 5 + 1).cast(pl.Int8).alias("cv_fold"),
+    ).with_columns(
+        pl.when(pl.col("cv_fold") == 4).then(5).otherwise(pl.col("cv_fold")).alias("cv_fold")
+    )
+    feats = build_features(raw)
+    names = [c for c in feats.columns if c.startswith("feat_")]
+    X = feats.select(names).to_numpy().astype(np.float32)
+    late = (labels["row"] >= 20).to_numpy()
+    rng = np.random.default_rng(0)
+    out = []
+    for scramble in (False, True):
+        folder = tmp_path / str(scramble)
+        folder.mkdir()
+        Z, L = X.copy(), labels
+        if scramble:
+            Z[late] = rng.normal(size=(late.sum(), len(names)))
+            flip = pl.Series(late)
+            L = labels.with_columns(
+                pl.when(flip).then(1 - pl.col(c)).otherwise(pl.col(c)).alias(c)
+                for c in ("label", "y_hazard", "u_pos", "u_neg")
+            )
+        np.save(folder / "features.npy", Z)
+        (folder / "features.txt").write_text("\n".join(names), encoding="utf-8")
+        L.write_parquet(folder / "labels.parquet")
+        monkeypatch.setattr(runner, "MINING", folder)
+        monkeypatch.setattr(runner, "RESULTS", folder)
+        run_id = runner.run(model, params={"min_data_in_leaf": 20}, max_hours=20)
+        record = json.loads((folder / "runs" / f"{run_id}.json").read_text(encoding="utf-8"))
+        p = pl.read_parquet(folder / "predictions" / f"{run_id}.parquet").filter(pl.col("row") < 20)
+        out.append((p["score"].to_numpy(), record["threshold"], record["validation"]["utility"]))
+    np.testing.assert_array_equal(out[0][0], out[1][0])
+    assert out[0][1:] == out[1][1:]
+    assert np.ptp(out[0][0]) > 0

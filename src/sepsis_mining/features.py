@@ -197,6 +197,7 @@ def feature_sets(columns: list[str]) -> dict[str, list[str]]:
     physiology = [x for x in feats if not is_process(x) and x != "feat_iculos"]
     return {
         "all": feats,
+        "no_time": [x for x in feats if x != "feat_iculos"],
         "physiology": physiology,
         "physiology_time": ["feat_iculos", *physiology],
         "process_time": ["feat_iculos", *[x for x in feats if is_process(x)]],

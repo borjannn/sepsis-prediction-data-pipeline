@@ -17,6 +17,9 @@ TIME_GROUPS = {
     "icu_49h_plus": (48, 1e9),
 }
 
+# For models trained on the first 48 recorded hours: too few rows for a separate last group.
+EARLY_TIME_GROUPS = {"icu_1_6h": (0, 6), "icu_7_12h": (6, 12), "icu_25h_plus": (24, 1e9)}
+
 # A small, clinically motivated set: few enough coefficients to read and defend.
 CORE = [
     "age",
@@ -67,6 +70,7 @@ class Design:
     names: list[str]
     process: list[str] = field(default_factory=list)
     stats: np.ndarray | None = None
+    groups: dict = field(default_factory=lambda: TIME_GROUPS)
 
     def _values(self, X, cols):
         names = [*self.names, *self.process]
@@ -89,12 +93,12 @@ class Design:
         v = self._values(X, cols)
         v = (np.where(np.isnan(v), med, np.clip(v, lo, hi)) - mean) / sd
         t = X[:, cols["feat_iculos"]]
-        base = [np.ones(len(X))] + [(t > a) & (t <= b) for a, b in TIME_GROUPS.values()]
+        base = [np.ones(len(X))] + [(t > a) & (t <= b) for a, b in self.groups.values()]
         return np.column_stack([*base, v])
 
     @property
     def terms(self):
-        return ["intercept", *TIME_GROUPS, *self.names, *self.process]
+        return ["intercept", *self.groups, *self.names, *self.process]
 
 
 def inverse_link(eta, link):

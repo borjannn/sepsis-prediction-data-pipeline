@@ -22,7 +22,14 @@ import polars as pl
 
 from sepsis_mining import metrics
 from sepsis_mining.features import feature_sets
-from sepsis_mining.linear import CORE, Design, fit_glm, inverse_link
+from sepsis_mining.linear import (
+    CORE,
+    EARLY_TIME_GROUPS,
+    TIME_GROUPS,
+    Design,
+    fit_glm,
+    inverse_link,
+)
 from sepsis_mining.paths import MINING, RESULTS, ROOT
 
 THREADS = 4
@@ -145,11 +152,14 @@ def run(
     seed: int = 0,
     tag: str = "",
     params: dict | None = None,
+    max_hours: int | None = None,
 ) -> str:
     started = time.time()
     labels, names, X = load()
     cols = {n: i for i, n in enumerate(names)}
     target = TARGET[model]
+    # With max_hours, later hours are used for nothing: not fitting, early stopping, or threshold.
+    in_scope = pl.col("row") < max_hours if max_hours else pl.lit(True)
     home = pl.col("hospital").is_in(list(train_on))
     flags = labels.select(
         (home & (pl.col("split") == "train") & (pl.col("cv_fold") != 5))
@@ -159,10 +169,12 @@ def run(
         .fill_null(False)
         .alias("tune"),
     )
-    fit_mask, tune_mask = flags["fit"].to_numpy(), flags["tune"].to_numpy()
+    scope = labels.select(in_scope.alias("s").cast(pl.Boolean))["s"].to_numpy()
+    fit_patient = flags["fit"].to_numpy()
+    fit_mask, tune_mask = fit_patient & scope, flags["tune"].to_numpy() & scope
     codes = labels["patient_id"].rle_id().to_numpy()
     # every 5th fit patient is also predicted, to measure the train/validation gap
-    predict_rows = np.flatnonzero(~fit_mask | (codes % 5 == 0))
+    predict_rows = np.flatnonzero(~fit_patient | (codes % 5 == 0))
     info: dict = {}
 
     if target:
@@ -179,7 +191,7 @@ def run(
         if features == "all" and core:
             process = [f"{v}_hours_since" for v in ("lactate", "wbc", "creatinine", "temp")]
             process += ["lab_draw_hours_24h", "n_labs_measured"]
-        design = Design(core, process)
+        design = Design(core, process, groups=EARLY_TIME_GROUPS if max_hours else TIME_GROUPS)
         wanted = ["iculos", *core, *process]
         use = [cols[f"feat_{n}"] for n in wanted]
         local = {f"feat_{n}": i for i, n in enumerate(wanted)}
@@ -269,9 +281,9 @@ def run(
     sub = labels[predict_rows].with_columns(
         pl.Series("score", score), pl.Series("fit", fit_mask[predict_rows])
     )
-    valid = sub.filter(home & (pl.col("split") == "validation"))
+    valid = sub.filter(home & in_scope & (pl.col("split") == "validation"))
     threshold = metrics.best_threshold(valid["score"].to_numpy(), valid)
-    fitted = sub.filter("fit")
+    fitted = sub.filter(pl.col("fit") & in_scope)
     config = {
         "model": model,
         "features": features,
@@ -280,8 +292,11 @@ def run(
         "target": target,
         "params": params or {},
         "tag": tag,
+        "max_hours": max_hours,
     }
-    run_id = "_".join(x for x in (model, features, train_on, f"s{seed}", tag) if x)
+    run_id = "_".join(
+        x for x in (model, features, train_on, f"s{seed}", tag, max_hours and f"h{max_hours}") if x
+    )
     record = {
         "run_id": run_id,
         **config,
@@ -321,11 +336,12 @@ def main() -> None:
     a.add_argument("--seed", type=int, default=0)
     a.add_argument("--params", type=json.loads, default={}, help="LightGBM overrides, as JSON")
     a.add_argument("--tag", default="", help="suffix for the run id, needed with --params")
+    a.add_argument("--max-hours", type=int, help="use only the first N recorded hours")
     a = a.parse_args()
     for t in a.train_on:
         for f in a.features:
             for m in a.model:
-                run(m, f, t, a.seed, a.tag, a.params)
+                run(m, f, t, a.seed, a.tag, a.params, a.max_hours)
 
 
 if __name__ == "__main__":
