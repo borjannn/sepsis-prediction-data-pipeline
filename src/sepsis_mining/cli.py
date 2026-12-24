@@ -1,4 +1,7 @@
-"""Command line for the mining study: `python -m sepsis_mining <stage>`."""
+"""Command line for the mining study: `python -m sepsis_mining <stage>`.
+
+Heavy imports happen inside the commands, so `--help` stays fast.
+"""
 
 import typer
 from rich.console import Console
@@ -22,6 +25,16 @@ def features() -> None:
 
 
 @app.command()
+def eda() -> None:
+    """Explore the training patients; write the variable dictionary."""
+    from sepsis_mining.studies import eda as study
+    from sepsis_mining.studies import variables
+
+    study.run()
+    variables.write()
+
+
+@app.command()
 def simulate(config: str = "simulation") -> None:
     """Rehearse on synthetic data; fails if the acceptance gate is not met."""
     from sepsis_mining.studies.simulation import run
@@ -34,6 +47,61 @@ def simulate(config: str = "simulation") -> None:
 
 
 @app.command()
+def fit(
+    names: list[str] = typer.Argument(None, help="Model names; all of them when omitted."),
+) -> None:
+    """Fit the models on training patients, including those for the hospital experiment."""
+    from sepsis_mining.studies import pitfalls, zoo
+
+    zoo.run(names or None)
+    if not names:
+        pitfalls.fit_missingness()
+
+
+@app.command()
+def report() -> None:
+    """Coefficient tables, sensitivity checks and model figures."""
+    from sepsis_mining.studies.model_report import run
+
+    run()
+
+
+@app.command()
+def bayes() -> None:
+    """Bayesian hazard model on a small sample."""
+    from sepsis_mining.studies.bayes import run
+
+    run()
+
+
+@app.command()
+def splits() -> None:
+    """Row split against patient split, and the published recipe. Never uses test patients."""
+    from sepsis_mining.runs import start_run
+    from sepsis_mining.studies import pitfalls
+
+    for study in (pitfalls.row_split, pitfalls.recipe):
+        with start_run(study.__name__, {}, seed=pitfalls.SEED) as r:
+            study(r)
+
+
+@app.command()
+def validate() -> None:
+    """Choose thresholds on validation patients, compare all models, run the experiments."""
+    from sepsis_mining.studies.final import validation_run
+
+    validation_run()
+
+
+@app.command()
+def test() -> None:
+    """Score the test patients. Refuses unless configs/final.yaml says `final: true`."""
+    from sepsis_mining.studies.final import final_run
+
+    final_run()
+
+
+@app.command()
 def runs(last: int = typer.Option(20, help="How many runs to show.")) -> None:
     """List recorded runs."""
     from sepsis_mining.runs import collect_runs
@@ -41,8 +109,9 @@ def runs(last: int = typer.Option(20, help="How many runs to show.")) -> None:
     table = Table("run", "status", "commit", "config", "seed", "seconds")
     for r in collect_runs()[-last:]:
         commit = (r["git_commit"] or "")[:7] + ("*" if r["git_dirty"] else "")
-        table.add_row(r["run_id"], r["status"], commit, r["config_hash"], str(r["seed"]),
-                      str(r["seconds"]))  # fmt: skip
+        table.add_row(
+            r["run_id"], r["status"], commit, r["config_hash"], str(r["seed"]), str(r["seconds"])
+        )
     console.print(table)
     console.print("* the working tree had uncommitted changes in src, configs or third_party")
 
