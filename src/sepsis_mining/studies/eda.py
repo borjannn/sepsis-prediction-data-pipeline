@@ -274,6 +274,9 @@ def run() -> dict[str, pl.DataFrame]:
         last = pl.col("last_hour").cut([42, 60, 72, 168]).cast(pl.String)
         ends = p.group_by("hospital", "septic", last_hour=last).len("patients")
         out["eda_record_ends"] = ends.sort("hospital", "septic", "last_hour")
+        out["eda_last_hours"] = (
+            p.group_by("last_hour", "septic").len("patients").sort("last_hour", "septic")
+        )
         measured = [f"feat_{v}_measured" for v in catalog["variable"]]
         values = [f"feat_{v}_last" for v in TRAJECTORY]
         wide = (

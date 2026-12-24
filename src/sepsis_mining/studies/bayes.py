@@ -175,7 +175,10 @@ def run(config: str = "bayes") -> None:
             "divergences": summary["divergences"].max(),
             "median_ratio_of_97.5_to_2.5_percentile_risk": float(np.median(width)),
         }  # fmt: skip
-        print(r.metrics)
+        fit = pl.DataFrame(
+            {"quantity": list(r.metrics), "value": [float(v) for v in r.metrics.values()]}
+        )
+        save_table(r, fit, "bayes_fit")
         plots.save(figure_posterior(summary, names, g), "bayes_coefficients")
         plots.save(figure_trace(chains, names), "bayes_trace")
 
