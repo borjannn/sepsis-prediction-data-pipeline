@@ -100,8 +100,10 @@ def make_labels(raw: pl.DataFrame) -> pl.DataFrame:
         "label",
         "septic",
         pl.when(septic).then(first - row).alias("hours_to_label"),
-        # discrete-time hazard: event at the current hour, given still at risk
-        pl.when(at_risk & ~prevalent)
+        # discrete-time hazard: event at the current hour, given still at risk. Risk starts at the
+        # second row: patients positive in their first row are excluded (onset not observed), so
+        # no event can occur there and keeping those rows would bias the early baseline down.
+        pl.when(at_risk & ~prevalent & (row > 0))
         .then((septic & (row == first)).cast(pl.Int8))
         .alias("y_hazard"),
         # future window: t < T <= t+K; null after the event and where follow-up is < K hours

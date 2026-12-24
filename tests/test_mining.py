@@ -145,10 +145,11 @@ def test_targets():
         hz, win = g["y_hazard"].to_list(), g["y_window"].to_list()
         if y.any():
             T = int(np.argmax(y))
-            assert hz == ([None] * n if T == 0 else [0] * T + [1] + [None] * (n - T - 1))
+            after = [None] * (n - T - 1)
+            assert hz == ([None] * n if T == 0 else [None] + [0] * (T - 1) + [1] + after)
             assert win == [int(T - t <= 6) if t < T else None for t in range(n)]
         else:
-            assert hz == [0] * n
+            assert hz == [None] + [0] * (n - 1)
             assert win == [0 if t < n - 6 else None for t in range(n)]
 
 
@@ -178,6 +179,16 @@ def test_hazard_model_recovers_known_truth(link):
     ref = sm.GLM(event[at_risk].astype(float), X[at_risk], family=sm.families.Binomial(lk)).fit()
     np.testing.assert_allclose(beta, ref.params, atol=1e-4)
     np.testing.assert_allclose(se, ref.bse, rtol=0.05)
+
+
+def test_pipeline_recovers_the_simulated_hazard():
+    """Simulated stays through make_labels: catches a wrong risk set, not only a wrong fit."""
+    from sepsis_mining import simulate
+
+    df = simulate.simulate(20_000, seed=100)
+    beta, se = simulate.fit(df, simulate.pipeline_target(df))
+    z = (beta - np.array(list(simulate.TRUTH.values()))) / se
+    assert np.abs(z).max() < 3.5, dict(zip(simulate.TERMS, z.round(1), strict=True))
 
 
 def test_gru_is_causal():
