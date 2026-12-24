@@ -1,0 +1,35 @@
+variable,display_name,category,hospital_A_pct,hospital_B_pct,nonseptic_pct,septic_pct,septic_12h_before_label_pct,nonseptic_same_hour_pct
+hr,Heart rate,vital,92.248,87.903,89.795,92.761,91.046,89.587
+o2sat,Pulse oximetry (SpO2),vital,87.95,85.847,86.48,90.458,88.846,85.987
+temp,Temperature,vital,33.818,33.9,33.594,35.968,33.987,33.257
+sbp,Systolic blood pressure,vital,84.834,86.062,85.409,85.631,82.794,84.484
+map,Mean arterial pressure,vital,89.753,85.225,87.096,91.091,89.342,86.94
+dbp,Diastolic blood pressure,vital,52.055,86.035,67.992,74.044,67.033,62.557
+resp,Respiration rate,vital,90.279,78.886,84.412,87.095,84.746,85.094
+etco2,End-tidal carbon dioxide,vital,0.0,7.4064,2.7759,10.376,7.6937,2.0029
+base_excess,Base excess,lab,10.413,0.20668,4.9954,8.8548,9.1312,6.4671
+hco3,Bicarbonate,lab,8.0547,0.16365,3.9875,5.8783,6.1052,5.127
+fio2,Fraction of inspired oxygen,lab,14.148,2.2452,7.2595,16.896,15.396,8.8956
+ph,pH,lab,11.45,2.1891,6.3917,11.175,11.27,7.7316
+paco2,Partial pressure of CO2 (arterial),lab,8.7523,2.1965,5.0937,9.1812,9.0336,6.1062
+sao2,Oxygen saturation (arterial),lab,4.9421,1.8632,3.2563,4.8842,5.0315,3.7046
+ast,Aspartate transaminase,lab,1.4985,1.7578,1.5412,2.298,2.6267,1.5438
+bun,Blood urea nitrogen,lab,8.1655,5.5333,6.7096,8.2336,8.1995,7.1661
+alkalinephos,Alkaline phosphatase,lab,1.4626,1.7637,1.5249,2.2889,2.6001,1.5186
+calcium,Calcium,lab,4.9761,5.5365,5.1155,6.3259,6.1141,5.0923
+chloride,Chloride,lab,8.3173,0.58419,4.2943,6.4821,6.7264,5.4151
+creatinine,Creatinine,lab,6.6347,5.5384,6.0023,6.8707,6.7175,6.2321
+bilirubin_direct,Bilirubin (direct),lab,0.15106,0.24557,0.18537,0.29234,0.22185,0.17861
+glucose,Serum glucose,lab,12.263,22.03,16.907,18.08,17.499,15.669
+lactate,Lactic acid,lab,3.4014,1.8622,2.3092,5.3684,5.9455,2.5481
+magnesium,Magnesium,lab,7.787,4.782,6.0865,8.1721,7.9333,6.5118
+phosphate,Phosphate,lab,5.045,2.9315,3.8299,5.468,5.1114,4.1627
+potassium,Potassium,lab,10.846,7.6975,8.9896,11.847,11.288,9.5012
+bilirubin_total,Bilirubin (total),lab,1.2312,1.769,1.4341,1.9741,2.0676,1.3984
+troponin_i,Troponin I,lab,0.12345,1.83,0.99288,0.6752,0.93176,0.73789
+hct,Hematocrit,lab,11.766,5.8022,8.7189,9.9087,10.409,9.6121
+hgb,Hemoglobin,lab,8.8335,5.8568,7.2536,8.3773,8.6964,7.7766
+ptt,Partial thromboplastin time,lab,4.8318,0.97887,2.8302,3.8951,4.1264,3.4552
+wbc,Leukocyte count,lab,7.4995,5.2668,6.2758,7.467,7.6227,6.6887
+fibrinogen,Fibrinogen,lab,0.76849,0.55229,0.61341,1.0581,1.056,0.65722
+platelets,Platelet count,lab,6.4906,5.3428,5.8548,6.5278,6.5756,6.1217

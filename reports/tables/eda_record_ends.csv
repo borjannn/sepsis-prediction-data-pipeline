@@ -1,0 +1,19 @@
+hospital,septic,last_hour,patients
+A,false,"(-inf, 42]",7762
+A,false,"(168, inf]",6
+A,false,"(42, 60]",5215
+A,true,"(-inf, 42]",670
+A,true,"(168, inf]",88
+A,true,"(42, 60]",133
+A,true,"(60, 72]",68
+A,true,"(72, 168]",294
+B,false,"(-inf, 42]",8431
+B,false,"(168, inf]",22
+B,false,"(42, 60]",4625
+B,false,"(60, 72]",33
+B,false,"(72, 168]",90
+B,true,"(-inf, 42]",433
+B,true,"(168, inf]",51
+B,true,"(42, 60]",103
+B,true,"(60, 72]",37
+B,true,"(72, 168]",176
