@@ -1,0 +1,10 @@
+# Bayesian hazard model (PLAN.md, A5)
+seed: 2026
+patients: 5000
+features: [age10, hr, resp, map, temp_high, log_creatinine, wbc_high, log_lactate]
+prior_scales: [1.0, 0.5, 2.5]   # the first one is the main analysis
+chains: 4
+tune: 800
+draws: 1000
+score_draws: 400
+burdens: [0.10, 0.20]

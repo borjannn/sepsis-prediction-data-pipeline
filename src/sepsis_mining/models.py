@@ -85,16 +85,18 @@ def fit_linear(
     mask: np.ndarray | None = None,
     y: np.ndarray | None = None,
     cluster: bool = True,
+    prep: Preprocessor | None = None,
 ) -> LinearModel:
     """Fit on the eligible rows of `train`. Preprocessing is fitted on the same rows.
 
     mask / y override the default eligible rows and target (sensitivity checks, experiments).
+    prep: reuse a fitted preprocessor instead of fitting one.
     """
     spec = FEATURE_SETS[features] if isinstance(features, str) else features
     mask = eligible(train, target, fit_window) if mask is None else mask
     y = train[f"y_{target}"].to_numpy() if y is None else y
     rows = train.filter(pl.Series(mask))
-    prep = Preprocessor(spec, clip=clip).fit(rows)
+    prep = prep or Preprocessor(spec, clip=clip).fit(rows)
     X, names, n_baseline = design(rows, prep, fit_window, use_time)
     fit = fit_hazard(
         X, y[mask], names, link=link, ridge=ridge, n_baseline=n_baseline,

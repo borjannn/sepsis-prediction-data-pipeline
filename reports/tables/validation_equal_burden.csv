@@ -1,0 +1,5 @@
+model,label,target_burden,threshold,septic_patients,septic_alarm_before_label,septic_alarm_before_onset,septic_too_early,septic_in_reward_window,septic_too_late,septic_never,median_lead_hours_to_onset,nonseptic_patients,nonseptic_ever_alarmed,false_alarm_hours_per_patient,false_alarm_hours_per_patient_day,prevalent_septic_patients
+hour_rule,Alarm from hour h,0.1,0.15774,375,0.4,0.44,0.38133,0.082667,0.0,0.536,43.5,5611,0.11709,1.005,0.65205,65
+hour_rule,Alarm from hour h,0.2,0.14583,375,0.42667,0.46667,0.38933,0.10933,0.0,0.50133,42.0,5611,0.20192,1.6812,1.0908,65
+logit_vm,"Logistic, values + missingness",0.1,0.036233,375,0.424,0.46667,0.392,0.10133,0.0,0.50667,39.0,5611,0.099982,1.2117,0.78618,65
+logit_vm,"Logistic, values + missingness",0.2,0.02232,375,0.49867,0.54133,0.45333,0.12533,0.0,0.42133,39.0,5611,0.19996,2.7277,1.7697,65

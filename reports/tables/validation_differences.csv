@@ -1,0 +1,5 @@
+model,minus,metric,difference,low,high
+logit_vm,hour_rule,auprc,0.014013,0.0040066,0.023507
+logit_vm,hour_rule,auroc,0.10783,0.079888,0.14828
+logit_vm,hour_rule,auroc_same_hour,0.17367,0.14881,0.20564
+logit_vm,hour_rule,utility,0.038104,0.0087742,0.061867
