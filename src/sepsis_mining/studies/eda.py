@@ -188,7 +188,7 @@ def figure_artefact(p: pl.DataFrame, rates: pl.DataFrame, inc: pl.DataFrame):
     plots.reference(a, 60, "hour 60", axis="x")
     a.set(title="Records ending at each ICU hour", xlabel="ICU hour of last record",
           ylabel="Training patients")  # fmt: skip
-    a.legend(loc="upper left")
+    a.legend(loc="center right")
     x = np.arange(len(GROUP_NAMES))
     for h, shift in (("A", -0.12), ("B", 0.12)):
         r = rates.filter(hospital=h)
