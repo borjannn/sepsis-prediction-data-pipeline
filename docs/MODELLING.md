@@ -5,9 +5,9 @@ What was tried, what it scored on patients no model had seen, and what the score
 ## Main findings
 
 1. **Best models:** LightGBM on the challenge label and an ensemble of four models tie on the test patients (utility 0.427, AUROC 0.85).
-2. **About half of that utility comes from how the records end, not from the patients' condition.** Non-septic records almost never run past 60 hours; a third of septic ones do. On the first 48 hours only, the best utility is about 0.22. See [the section below](#the-length-of-the-record-gives-the-answer-away).
+2. **About half of that utility comes from how the records end, not from the patients' condition.** Non-septic records almost never run past 60 hours; a third of septic ones do. On the first 48 hours only, the best utility is about 0.22. Training on the first 48 hours only gives the same (0.224). See [record length](#the-length-of-the-record-gives-the-answer-away) and [48-hour training](#training-on-the-first-48-hours-only).
 3. **The interpretable hazard model** reaches utility 0.338 and AUROC 0.789, and its probabilities are well calibrated. On the first 48 hours its utility is 0.098.
-4. **Models lose a lot at another hospital.** LightGBM falls from AUROC 0.868 (trained at B) to 0.809 (trained at A) on the same hospital B patients.
+4. **Models lose a lot at another hospital.** LightGBM falls from AUROC 0.868 (trained at B) to 0.809 (trained at A) on the same hospital B patients. In the first 48 hours, a model trained at B has almost no value at A (utility 0.029 against 0.207).
 5. **Splitting by row instead of by patient lifts AUROC from 0.806 to 0.992.** That number is false.
 
 ## How overfitting was controlled
@@ -83,6 +83,53 @@ To see how much this matters, the same predictions and thresholds were scored ag
 - The challenge scores all hours, so scores published on this dataset may contain the same effect.
 
 This was found after the test patients had been scored. It changed how the results are read, not which models were chosen.
+
+## Training on the first 48 hours only
+
+The section above only re-scored existing models. Here fitting, early stopping and the alarm threshold all use the first 48 recorded hours, so the models cannot learn from late record length. All scores are on the first 48 hours.
+
+| Model | Utility val | Utility test (95% CI) | AUROC test (95% CI) |
+|---|---|---|---|
+| LightGBM, challenge label | 0.227 | 0.224 (0.167 to 0.276) | 0.822 (0.804–0.842) |
+| LightGBM, utility regression | 0.204 | 0.215 (0.153 to 0.262) | 0.811 (0.792–0.830) |
+| Ensemble | 0.203 | 0.211 (0.146 to 0.270) | 0.818 (0.799–0.836) |
+| LightGBM, challenge label, no ICU time | 0.214 | 0.206 (0.142 to 0.263) | 0.817 (0.799–0.837) |
+| GRU, challenge label | 0.186 | 0.195 (0.131 to 0.251) | 0.796 (0.774–0.816) |
+| LightGBM, 6 h window | 0.118 | 0.185 (0.128 to 0.238) | 0.803 (0.782–0.823) |
+| Hazard, logit link | 0.094 | 0.089 (0.040 to 0.130) | 0.733 (0.707–0.758) |
+| Logistic, 6 h window | 0.093 | 0.076 (0.025 to 0.120) | 0.722 (0.693–0.749) |
+| SIRS / qSOFA rule | 0.021 | 0.018 (0.003 to 0.032) | 0.641 (0.615–0.666) |
+| ICU time only | 0.000 | 0.000 (0.000 to 0.000) | 0.524 (0.500–0.549) |
+| LightGBM, challenge label (trained on all hours, threshold retuned) | 0.209 | 0.218 (0.166 to 0.267) | 0.822 (0.803–0.841) |
+| Hazard, logit link (trained on all hours, threshold retuned) | 0.092 | 0.098 (0.054 to 0.136) | 0.724 (0.696–0.752) |
+
+Paired differences on the same test patients (95% CI):
+
+| Comparison | Utility | AUROC |
+|---|---|---|
+| LightGBM: trained on 48 h minus trained on all hours | +0.006 (-0.011 to +0.024) | -0.000 (-0.005 to +0.006) |
+| Hazard: trained on 48 h minus trained on all hours | -0.010 (-0.035 to +0.010) | +0.008 (-0.002 to +0.017) |
+| LightGBM: without ICU time minus with it | -0.017 (-0.032 to -0.003) | -0.004 (-0.008 to -0.001) |
+| LightGBM minus hazard model | +0.135 (+0.090 to +0.171) | +0.089 (+0.067 to +0.112) |
+
+- **Training on 48 hours made no measurable difference.** The models trained on all hours had already learned what the early hours offer. Their late advantage was simply added on top.
+- **The early signal is not the ICU clock.** Without ICU time LightGBM loses very little, and ICU time alone is worth nothing here (utility 0.000, AUROC 0.52).
+- **LightGBM is clearly better than the interpretable hazard model** in the early hours, by about 0.13 utility.
+- A utility near 0.22 is the more honest estimate of what these models can do for a new patient at the same hospitals.
+
+Other features still depend on how long the patient has been observed, such as counts over the last 24 hours, so the version without ICU time is not completely free of it. Non-septic records also start ending faster after about hour 36, so a small part of the record-length effect remains inside the 48 hours.
+
+### At the other hospital
+
+| Utility / AUROC | A→A | A→B | B→B | B→A |
+|---|---|---|---|---|
+| LightGBM | 0.207 / 0.800 | 0.134 / 0.763 | 0.219 / 0.829 | 0.029 / 0.711 |
+| LightGBM, no ICU time | 0.206 / 0.800 | 0.126 / 0.755 | 0.220 / 0.826 | 0.032 / 0.713 |
+| Hazard | 0.100 / 0.717 | 0.087 / 0.706 | 0.063 / 0.701 | 0.045 / 0.643 |
+
+With record length out of the way, the loss at another hospital is much larger. **LightGBM trained at B is worth almost nothing at A (utility 0.029, against 0.207 when trained at A).** In the all-hours scores this was hidden, because record length works as a clue at both hospitals. This is the closest these two hospitals come to the collapse that the challenge teams saw at the third one.
+
+The settings, finalists and comparisons were chosen on validation and committed before this scoring. The same test patients had been used before for the all-hours results, so this is their second use. Three seeds of the best model gave validation utilities from 0.204 to 0.227, so differences of 0.02 between models mean nothing.
 
 ## The hazard model
 
@@ -188,6 +235,8 @@ python -m sepsis_mining.run --model hazard_logit lgbm_window
 python -m sepsis_mining.pitfalls
 python -m sepsis_mining.evaluate     # needs all finalist runs
 python -m sepsis_mining.figures
+python -m sepsis_mining.run --model hazard_logit --max-hours 48   # first 48 hours only
+python -m sepsis_mining.early        # needs all 48-hour runs
 uv run --with jupyterlab jupyter lab notebooks
 ```
 
@@ -197,7 +246,7 @@ Regularised LightGBM runs (`reg2`) add this (Windows PowerShell quoting):
 --tag reg2 --params '{\"num_leaves\":8,\"min_data_in_leaf\":2000,\"lambda_l2\":100,\"feature_fraction\":0.3}'
 ```
 
-Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. All finalist and cross-hospital runs reported here come from commit `40df587`. Earlier exploratory runs, such as the unregularised LightGBM and the first GRU versions, have an empty commit field.
+Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. All finalist and cross-hospital runs reported here come from commit `40df587`, and the 48-hour runs from `9a0f6da` and `c6d599a`. Earlier exploratory runs, such as the unregularised LightGBM and the first GRU versions, have an empty commit field.
 
 ## Sources
 
