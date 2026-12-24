@@ -1,14 +1,14 @@
 """Phase 5: ICU stays simulated from a known discrete-time hazard.
 
 The simulated stays go through the project's own make_labels and fit_glm, so a wrong risk set or
-target shows up as coefficients that miss the truth. See notebooks/01_simulation.ipynb.
+target shows up as coefficients that miss the truth. See notebooks/06_models_simulation.ipynb.
 """
 
 import numpy as np
 import polars as pl
 
-from sepsis_mining.data import make_labels
-from sepsis_mining.linear import TIME_GROUPS, fit_glm, inverse_link
+from sepsis_models.data import make_labels
+from sepsis_models.linear import TIME_GROUPS, fit_glm, inverse_link
 
 # Log-odds. ICU-time groups are relative to hours 13-24, as in the real model.
 TRUTH = {

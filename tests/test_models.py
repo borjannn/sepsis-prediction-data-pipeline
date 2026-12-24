@@ -6,10 +6,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from sepsis_mining import metrics
-from sepsis_mining.data import make_labels
-from sepsis_mining.features import build_features
-from sepsis_mining.linear import fit_glm, inverse_link
+from sepsis_models import metrics
+from sepsis_models.data import make_labels
+from sepsis_models.features import build_features
+from sepsis_models.linear import fit_glm, inverse_link
 from sepsis_pipeline.bronze.schema import SOURCE_COLUMNS
 
 
@@ -185,7 +185,7 @@ def test_hazard_model_recovers_known_truth(link):
 
 def test_pipeline_recovers_the_simulated_hazard():
     """Simulated stays through make_labels: catches a wrong risk set, not only a wrong fit."""
-    from sepsis_mining import simulate
+    from sepsis_models import simulate
 
     df = simulate.simulate(20_000, seed=100)
     beta, se = simulate.fit(df, simulate.pipeline_target(df))
@@ -194,7 +194,7 @@ def test_pipeline_recovers_the_simulated_hazard():
 
 
 def test_gru_is_causal():
-    from sepsis_mining import gru
+    from sepsis_models import gru
 
     net = gru.Net(5)
     X = np.random.default_rng(5).normal(size=(30, 5)).astype(np.float32)
@@ -209,7 +209,7 @@ def test_gru_is_causal():
 @pytest.mark.parametrize("model", ["hazard_logit", "lgbm_label"])
 def test_max_hours_ignores_everything_later(model, tmp_path, monkeypatch):
     """Scrambling features and labels after the cutoff must not change the model or threshold."""
-    from sepsis_mining import run as runner
+    from sepsis_models import run as runner
 
     raw = fake_raw(300)
     labels = make_labels(raw)

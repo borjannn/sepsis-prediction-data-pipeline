@@ -10,8 +10,8 @@ This repository does the data preparation for that data mining task. It download
 |---|---|
 | [PROJECT.md](PROJECT.md) | How the project works: the data, each preparation step, the leakage rules, the final dataset, **next steps for data mining**, and a glossary of medical terms |
 | [MODELLING.md](MODELLING.md) | Models tried, results on unseen patients, overfitting checks and the leakage demonstrations |
-| [Simulation notebook](../notebooks/01_simulation.ipynb) | Testing the hazard model on simulated patients with known answers |
-| [Patient notebook](../notebooks/02_patient_trajectories.ipynb) | Risk trajectories of single patients, and what record length reveals |
+| [Simulation notebook](../notebooks/06_models_simulation.ipynb) | Testing the hazard model on simulated patients with known answers |
+| [Patient notebook](../notebooks/07_models_patient_trajectories.ipynb) | Risk trajectories of single patients, and what record length reveals |
 | [SETUP.md](SETUP.md) | Installing and running the pipeline, plus how to use the dataset without running it |
 | [data_profile.md](data_profile.md) | Generated profile of the raw data: assumption checks, missingness and value distributions |
 

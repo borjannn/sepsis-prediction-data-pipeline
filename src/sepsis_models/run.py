@@ -1,8 +1,8 @@
 """Train one model and save its hourly predictions plus a traceable run record.
 
-    python -m sepsis_mining.run --model lgbm_window --features all --train-on AB
+    python -m sepsis_models.run --model lgbm_window --features all --train-on AB
 
-Protocol (nothing here ever scores the test patients; sepsis_mining.evaluate does, at the end):
+Protocol (nothing here ever scores the test patients; sepsis_models.evaluate does, at the end):
     fit         training patients, CV folds 1-4
     early stop  training patients, CV fold 5
     threshold   validation patients (same hospitals as the training data)
@@ -20,9 +20,9 @@ from datetime import UTC, datetime
 import numpy as np
 import polars as pl
 
-from sepsis_mining import metrics
-from sepsis_mining.features import feature_sets
-from sepsis_mining.linear import (
+from sepsis_models import metrics
+from sepsis_models.features import feature_sets
+from sepsis_models.linear import (
     CORE,
     EARLY_TIME_GROUPS,
     TIME_GROUPS,
@@ -30,7 +30,7 @@ from sepsis_mining.linear import (
     fit_glm,
     inverse_link,
 )
-from sepsis_mining.paths import MINING, RESULTS, ROOT
+from sepsis_models.paths import MINING, RESULTS, ROOT
 
 THREADS = 4
 TARGET = {
@@ -211,7 +211,7 @@ def run(
         ]
         predictor = lambda Z: inverse_link(design(Z, local) @ beta, link)  # noqa: E731
     elif model.startswith("gru"):
-        from sepsis_mining import gru
+        from sepsis_models import gru
 
         wanted = [
             n

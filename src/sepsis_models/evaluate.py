@@ -1,6 +1,6 @@
 """Final evaluation on the test patients: run once, after all choices were made on validation.
 
-    python -m sepsis_mining.evaluate
+    python -m sepsis_models.evaluate
 
 The finalists and the ensemble recipe below were fixed from validation results only.
 """
@@ -10,8 +10,8 @@ import json
 import numpy as np
 import polars as pl
 
-from sepsis_mining import metrics
-from sepsis_mining.paths import MINING, RESULTS
+from sepsis_models import metrics
+from sepsis_models.paths import MINING, RESULTS
 
 FINALISTS = {
     "SIRS / qSOFA rule": "sirs_all_AB_s0",

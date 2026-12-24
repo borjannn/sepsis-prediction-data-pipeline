@@ -1,6 +1,6 @@
 """Controlled demonstrations of two leaks (Phase 7). One thing changes per comparison.
 
-    python -m sepsis_mining.pitfalls
+    python -m sepsis_models.pitfalls
 
 Uses training and validation patients only; the test patients stay untouched.
 """
@@ -9,11 +9,11 @@ import json
 
 import numpy as np
 
-from sepsis_mining import metrics
-from sepsis_mining.features import feature_sets
-from sepsis_mining.linear import CORE, Design, fit_glm, inverse_link
-from sepsis_mining.paths import RESULTS
-from sepsis_mining.run import LGBM, load, take
+from sepsis_models import metrics
+from sepsis_models.features import feature_sets
+from sepsis_models.linear import CORE, Design, fit_glm, inverse_link
+from sepsis_models.paths import RESULTS
+from sepsis_models.run import LGBM, load, take
 
 HORIZON = 6
 

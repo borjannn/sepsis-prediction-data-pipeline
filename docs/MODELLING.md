@@ -1,6 +1,6 @@
 # Modelling: early sepsis warning
 
-What was tried, what it scored on patients no model had seen, and what the scores do and do not mean. Code: `src/sepsis_mining/`. The data and its preparation are described in [PROJECT.md](PROJECT.md).
+What was tried, what it scored on patients no model had seen, and what the scores do and do not mean. Code: `src/sepsis_models/`. The data and its preparation are described in [PROJECT.md](PROJECT.md).
 
 ## Main findings
 
@@ -153,7 +153,7 @@ The directions fit the clinical picture: fast heart rate, fast breathing and low
 
 ### Rehearsal on simulated patients
 
-[notebooks/01_simulation.ipynb](../notebooks/01_simulation.ipynb) simulates stays from known coefficients and sends them through the project's own label and model code. Over 400 runs every coefficient was recovered, with 94–96% of the 95% intervals containing the truth.
+[notebooks/06_models_simulation.ipynb](../notebooks/06_models_simulation.ipynb) simulates stays from known coefficients and sends them through the project's own label and model code. Over 400 runs every coefficient was recovered, with 94–96% of the 95% intervals containing the truth.
 
 The rehearsal also found a mistake in our own pipeline. Patients already positive in their first hour are excluded, but the first hours of all other patients were kept, although no event could occur there. That lowered the estimated risk for ICU hours 1–6 (odds ratio 2.87 instead of 3.27). It was fixed and all models were rerun. The scores barely changed (hazard AUROC 0.791 before, 0.789 after).
 
@@ -161,7 +161,7 @@ The rehearsal also found a mistake in our own pipeline. Patients already positiv
 
 ![Risk trajectories of six randomly drawn validation patients](figures/trajectories.png)
 
-[notebooks/02_patient_trajectories.ipynb](../notebooks/02_patient_trajectories.ipynb) follows single validation patients hour by hour. On average, septic patients already have 1.4 times the risk of other patients at the same ICU hour 36 hours before onset, and the gap widens only in the last few hours. The model recognises high-risk patients more than it detects a developing onset. About one in five septic patients gets the first alarm 1 to 12 hours before onset.
+[notebooks/07_models_patient_trajectories.ipynb](../notebooks/07_models_patient_trajectories.ipynb) follows single validation patients hour by hour. On average, septic patients already have 1.4 times the risk of other patients at the same ICU hour 36 hours before onset, and the gap widens only in the last few hours. The model recognises high-risk patients more than it detects a developing onset. About one in five septic patients gets the first alarm 1 to 12 hours before onset.
 
 ## Pitfalls, demonstrated
 
@@ -229,14 +229,14 @@ About five in six alarmed patients never develop sepsis. The median first alarm 
 
 ```powershell
 uv sync --extra dev --extra mining
-python -m sepsis_mining.download     # 255 MB from PhysioNet, no database needed
-python -m sepsis_mining.data         # features, labels, splits
-python -m sepsis_mining.run --model hazard_logit lgbm_window
-python -m sepsis_mining.pitfalls
-python -m sepsis_mining.evaluate     # needs all finalist runs
-python -m sepsis_mining.figures
-python -m sepsis_mining.run --model hazard_logit --max-hours 48   # first 48 hours only
-python -m sepsis_mining.early        # needs all 48-hour runs
+python -m sepsis_models.download     # 255 MB from PhysioNet, no database needed
+python -m sepsis_models.data         # features, labels, splits
+python -m sepsis_models.run --model hazard_logit lgbm_window
+python -m sepsis_models.pitfalls
+python -m sepsis_models.evaluate     # needs all finalist runs
+python -m sepsis_models.figures
+python -m sepsis_models.run --model hazard_logit --max-hours 48   # first 48 hours only
+python -m sepsis_models.early        # needs all 48-hour runs
 uv run --with jupyterlab jupyter lab notebooks
 ```
 

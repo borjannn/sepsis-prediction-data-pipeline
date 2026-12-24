@@ -2,14 +2,14 @@
 
 Same rules as dbt/sepsis_dw/models/silver/*.sql, driven by the same variable_catalog.csv, so
 modelling works without Docker. Every feature at hour t uses hours <= t of the same patient only
-(tests/test_mining.py rebuilds truncated stays and requires identical values).
+(tests/test_models.py rebuilds truncated stays and requires identical values).
 
 Hours are contiguous within a stay (docs/data_profile.md), so an N-hour window is N rows.
 """
 
 import polars as pl
 
-from sepsis_mining.paths import CATALOG
+from sepsis_models.paths import CATALOG
 from sepsis_pipeline.bronze.schema import LABS, VITALS
 
 ROLLING = ["hr", "o2sat", "temp", "sbp", "map", "resp", "dbp"]

@@ -1,6 +1,6 @@
 """Figures for docs/MODELLING.md, drawn from results/final.json only.
 
-python -m sepsis_mining.figures
+python -m sepsis_models.figures
 """
 
 import json
@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from sepsis_mining.paths import RESULTS, ROOT
+from sepsis_models.paths import RESULTS, ROOT
 
 INK, MUTED, GRID, SURFACE = "#191919", "#666666", "#d9d9d9", "#ffffff"
 BLUE, ORANGE = "#257de0", "#f47230"

@@ -1,6 +1,6 @@
 """Test-set comparison on the first 48 recorded hours.
 
-    python -m sepsis_mining.early
+    python -m sepsis_models.early
 
 Everything below was fixed from validation results, before the test patients were scored:
 the settings (reg2 trees), the finalists, the ensemble recipe and the four comparisons.
@@ -11,9 +11,9 @@ import json
 import numpy as np
 import polars as pl
 
-from sepsis_mining import metrics
-from sepsis_mining.evaluate import ENSEMBLE, FINALISTS, interval, read
-from sepsis_mining.paths import MINING, RESULTS
+from sepsis_models import metrics
+from sepsis_models.evaluate import ENSEMBLE, FINALISTS, interval, read
+from sepsis_models.paths import MINING, RESULTS
 
 HOURS = 48
 TRAINED_EARLY = {

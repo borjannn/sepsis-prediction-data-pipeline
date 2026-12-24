@@ -1,11 +1,11 @@
 """Download the PhysioNet files with the pipeline's own MD5-verified code, without a database.
 
-python -m sepsis_mining.download
+python -m sepsis_models.download
 """
 
 from collections import Counter
 
-from sepsis_mining.paths import RAW
+from sepsis_models.paths import RAW
 from sepsis_pipeline.extract.download import sync_files
 from sepsis_pipeline.extract.http import make_client
 from sepsis_pipeline.extract.manifest import build_manifest, write_manifest_parquet

@@ -1,6 +1,6 @@
 """Build data/mining/hours.parquet: one row per patient-hour with features, labels and splits.
 
-python -m sepsis_mining.data
+python -m sepsis_models.data
 """
 
 import hashlib
@@ -10,8 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import polars as pl
 
-from sepsis_mining.features import build_features
-from sepsis_mining.paths import MINING, RAW
+from sepsis_models.features import build_features
+from sepsis_models.paths import MINING, RAW
 from sepsis_pipeline.bronze.schema import EXPECTED_HEADER, SOURCE_COLUMNS
 
 SPLIT_SEED = "42"
