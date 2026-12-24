@@ -152,7 +152,7 @@ Regularised LightGBM runs (`reg2`) add this (Windows PowerShell quoting):
 --tag reg2 --params '{\"num_leaves\":8,\"min_data_in_leaf\":2000,\"lambda_l2\":100,\"feature_fraction\":0.3}'
 ```
 
-Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. The runs reported here were made before this code was committed, on a server copy without git history, so their commit field is empty.
+Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. All finalist and cross-hospital runs reported here come from commit `00eefe6`. They were run twice and gave identical results. Earlier exploratory runs, such as the unregularised LightGBM and the first GRU versions, have an empty commit field.
 
 ## Sources
 
