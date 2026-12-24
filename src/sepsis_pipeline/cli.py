@@ -252,7 +252,9 @@ def profile(
     settings = get_settings()
     with etl_run("profile") as run:
         console.print("Building staging view and patient split (dbt)...")
-        result = run_dbt(["build", "--select", "stg_patient_hour", "patient_split"], settings)
+        # "cautious": skip tests that also read models not built yet (fails on an empty database).
+        select = ["--select", "stg_patient_hour", "patient_split"]
+        result = run_dbt(["build", *select, "--indirect-selection", "cautious"], settings)
         if result.returncode != 0:
             raise RuntimeError("dbt build of stg_patient_hour/patient_split failed")
 
