@@ -1,0 +1,7 @@
+score,burden,threshold,septic_patients,septic_alarm_before_label,septic_alarm_before_onset,septic_too_early,septic_in_reward_window,septic_too_late,septic_never,median_lead_hours_to_onset,nonseptic_patients,nonseptic_ever_alarmed,false_alarm_hours_per_patient,false_alarm_hours_per_patient_day,prevalent_septic_patients
+Posterior mean,0.1,0.014513,375,0.208,0.232,0.17333,0.074667,0.0,0.752,22.0,5611,0.099982,2.3368,1.6752,65
+Posterior mean,0.2,0.010954,375,0.37333,0.42133,0.32267,0.12267,0.0,0.55467,26.0,5611,0.19996,5.1586,3.698,65
+20th percentile of the draws,0.1,0.011107,375,0.2,0.224,0.17067,0.072,0.0,0.75733,24.0,5611,0.099982,2.3272,1.6683,65
+20th percentile of the draws,0.2,0.0085589,375,0.36,0.408,0.31467,0.11733,0.0,0.568,25.0,5611,0.19996,5.0741,3.6374,65
+Maximum likelihood,0.1,0.01461,375,0.208,0.23467,0.176,0.077333,0.0,0.74667,23.0,5611,0.099982,2.3536,1.6872,65
+Maximum likelihood,0.2,0.010917,375,0.376,0.42933,0.32533,0.12533,0.0,0.54933,27.0,5611,0.19996,5.1704,3.7064,65
