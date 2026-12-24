@@ -4,9 +4,9 @@ What was tried, what it scored on patients no model had seen, and what the score
 
 ## Main findings
 
-1. **Best models:** LightGBM on the challenge label (utility 0.427, AUROC 0.854). An ensemble of four models is no better (0.430).
-2. **The interpretable hazard model** reaches utility 0.338 and AUROC 0.791, and its probabilities are well calibrated.
-3. **Knowing only how long the patient has been in the ICU already scores utility 0.285.** The hazard model adds about 0.05 to that and the best model about 0.14.
+1. **Best models:** LightGBM on the challenge label and an ensemble of four models tie on the test patients (utility 0.427, AUROC 0.85).
+2. **About half of that utility comes from how the records end, not from the patients' condition.** Non-septic records almost never run past 60 hours; a third of septic ones do. On the first 48 hours only, the best utility is about 0.22. See [the section below](#the-length-of-the-record-gives-the-answer-away).
+3. **The interpretable hazard model** reaches utility 0.338 and AUROC 0.789, and its probabilities are well calibrated. On the first 48 hours its utility is 0.098.
 4. **Models lose a lot at another hospital.** LightGBM falls from AUROC 0.868 (trained at B) to 0.809 (trained at A) on the same hospital B patients.
 5. **Splitting by row instead of by patient lifts AUROC from 0.806 to 0.992.** That number is false.
 
@@ -22,7 +22,7 @@ What was tried, what it scored on patients no model had seen, and what the score
 - The split is the project's own patient split. The rebuilt data matches the documented patient and row counts exactly.
 - The finalists and the ensemble recipe were fixed before the test patients were scored.
 - Stronger regularisation of LightGBM cut its AUROC on training patients from 0.932 to 0.878 and left validation unchanged (0.845 and 0.846).
-- Validation and test agree for every finalist (utility differs by at most 0.05), so tuning on validation did not inflate the results.
+- Validation and test agree for every finalist (utility differs by less than 0.05), so tuning on validation did not inflate the results.
 - Three random seeds of the best model gave validation utilities between 0.422 and 0.425.
 
 ## Results on the test patients
@@ -31,15 +31,15 @@ What was tried, what it scored on patients no model had seen, and what the score
 
 | Model | AUROC train | AUROC val | AUROC test (95% CI) | AUPRC | Utility (95% CI) | AUROC, onset within 6 h |
 |---|---|---|---|---|---|---|
-| Ensemble | – | 0.842 | 0.854 (0.841–0.868) | 0.135 | 0.430 (0.391–0.471) | 0.808 |
+| Ensemble | – | 0.841 | 0.853 (0.840–0.868) | 0.135 | 0.427 (0.387–0.468) | 0.807 |
 | LightGBM, challenge label | 0.878 | 0.846 | 0.854 (0.840–0.869) | 0.140 | 0.427 (0.392–0.463) | 0.804 |
 | LightGBM, utility regression | 0.882 | 0.828 | 0.843 (0.830–0.858) | 0.139 | 0.421 (0.383–0.454) | 0.797 |
 | GRU, challenge label | 0.879 | 0.819 | 0.832 (0.817–0.847) | 0.125 | 0.396 (0.354–0.434) | 0.772 |
 | LightGBM, 6 h window | 0.830 | 0.806 | 0.832 (0.817–0.847) | 0.100 | 0.395 (0.352–0.435) | 0.831 |
 | XGBoost, 6 h window | 0.841 | 0.803 | 0.830 (0.815–0.844) | 0.097 | 0.383 (0.340–0.424) | 0.832 |
 | Random forest, 6 h window | 0.841 | 0.800 | 0.820 (0.804–0.836) | 0.094 | 0.368 (0.324–0.404) | 0.822 |
-| Hazard, logit link | 0.772 | 0.783 | 0.791 (0.770–0.811) | 0.091 | 0.338 (0.295–0.378) | 0.771 |
-| Hazard, cloglog link | 0.772 | 0.783 | 0.791 (0.770–0.811) | 0.091 | 0.338 (0.296–0.378) | 0.770 |
+| Hazard, logit link | 0.772 | 0.781 | 0.789 (0.767–0.809) | 0.090 | 0.338 (0.298–0.378) | 0.767 |
+| Hazard, cloglog link | 0.772 | 0.781 | 0.789 (0.767–0.809) | 0.090 | 0.338 (0.298–0.378) | 0.767 |
 | Logistic, 6 h window | 0.758 | 0.770 | 0.784 (0.763–0.805) | 0.088 | 0.320 (0.277–0.362) | 0.774 |
 | ICU time only | 0.658 | 0.656 | 0.675 (0.648–0.699) | 0.048 | 0.285 (0.243–0.325) | 0.716 |
 | SIRS / qSOFA rule | 0.644 | 0.658 | 0.652 (0.633–0.671) | 0.033 | 0.077 (0.051–0.104) | 0.607 |
@@ -50,6 +50,40 @@ Intervals come from resampling patients 300 times. AUROC and AUPRC use the chall
 
 These utilities are on held-out patients from hospitals A and B. The official challenge scores also include a hidden third hospital, so the two are not comparable.
 
+## The length of the record gives the answer away
+
+![Record length, sepsis rate and false alarms by hour](figures/record_length.png)
+
+| Training patients | Records over 60 h, hospital A | Records over 60 h, hospital B |
+|---|---|---|
+| Non-septic | 0.0% | 1.1% |
+| Septic | 35.5% | 33.0% |
+
+Real ICU stays do not all end by hour 60, so this looks like a product of how the dataset was assembled. Whatever the cause, 83% of training patients still in the data at hour 61 are septic, against 7% of all patients. The rate of new sepsis labels jumps from about 0.1% to 1.2% per hour, and any model that knows the ICU time can use it. Patient-level splitting does not help, because the same pattern is in every split.
+
+To see how much this matters, the same predictions and thresholds were scored again on the first 48 recorded hours of each test patient:
+
+| Model | Utility, all hours | Utility, first 48 h (95% CI) | AUROC, all hours | AUROC, first 48 h |
+|---|---|---|---|---|
+| Ensemble | 0.427 | 0.218 (0.154 to 0.278) | 0.853 | 0.822 |
+| LightGBM, challenge label | 0.427 | 0.216 (0.152 to 0.273) | 0.854 | 0.822 |
+| LightGBM, utility regression | 0.421 | 0.208 (0.156 to 0.258) | 0.843 | 0.806 |
+| GRU, challenge label | 0.396 | 0.200 (0.124 to 0.259) | 0.832 | 0.810 |
+| LightGBM, 6 h window | 0.395 | 0.179 (0.119 to 0.238) | 0.832 | 0.794 |
+| XGBoost, 6 h window | 0.383 | 0.156 (0.107 to 0.196) | 0.830 | 0.794 |
+| Random forest, 6 h window | 0.368 | 0.134 (0.070 to 0.185) | 0.820 | 0.775 |
+| Hazard, logit link | 0.338 | 0.098 (0.054 to 0.136) | 0.789 | 0.724 |
+| Logistic, 6 h window | 0.320 | 0.070 (0.009 to 0.115) | 0.784 | 0.718 |
+| ICU time only | 0.285 | 0.012 (0.001 to 0.026) | 0.675 | 0.529 |
+| SIRS / qSOFA rule | 0.077 | 0.008 (-0.032 to 0.047) | 0.652 | 0.641 |
+
+- "ICU time only" falls from 0.285 to 0.012: nearly all of its apparent skill was record length.
+- The other models keep a real but much smaller benefit, and their order stays about the same.
+- The thresholds were tuned on whole stays. Tuning them for the first 48 hours could raise these utilities somewhat.
+- The challenge scores all hours, so scores published on this dataset may contain the same effect.
+
+This was found after the test patients had been scored. It changed how the results are read, not which models were chosen.
+
 ## The hazard model
 
 The model estimates the chance that the label turns positive in the current hour, given that it has not yet. It is a logistic regression on the risk set, with ICU time in groups as the baseline and predictors standardised on training patients. Logit and complementary log-log links give the same results because the hourly event rate is only 0.17%.
@@ -58,19 +92,29 @@ Largest effects with intervals clear of 1 (odds ratio per standard deviation):
 
 | Predictor | Odds ratio |
 |---|---|
-| ICU hours 49+ (against hours 13–24) | 7.21 |
-| ICU hours 1–6 (against hours 13–24) | 2.87 |
-| ICU hours 7–12 (against hours 13–24) | 1.56 |
-| Heart rate, latest | 1.32 |
-| Hours with a lab draw in the last 24 h | 1.30 |
+| ICU hours 49+ (against hours 13–24) | 7.23 |
+| ICU hours 1–6 (against hours 13–24) | 3.27 |
+| ICU hours 7–12 (against hours 13–24) | 1.54 |
+| Heart rate, latest | 1.33 |
+| Hours with a lab draw in the last 24 h | 1.25 |
 | Respiratory rate, 24 h mean | 1.21 |
-| Lowest mean arterial pressure in 24 h | 0.84 |
+| Lowest mean arterial pressure in 24 h | 0.83 |
 | Hours since temperature was measured | 1.14 |
-| Blood urea nitrogen, latest | 1.12 |
+| Blood urea nitrogen, latest | 1.13 |
 
-The directions fit the clinical picture: fast heart rate, fast breathing and low blood pressure raise the risk. These are associations, not causes. Related predictors (such as latest and average heart rate) share their effect, so single coefficients should be read with care. The strong effect after 48 hours partly reflects who is still in the ICU by then.
+The directions fit the clinical picture: fast heart rate, fast breathing and low blood pressure raise the risk. These are associations, not causes. Related predictors (such as latest and average heart rate) share their effect, so single coefficients should be read with care. The strong effect after 48 hours comes from the length of the records (section above), not from a real rise in risk. Because the last time group starts at hour 49 while the jump in the data comes near hour 60, 98% of patients who reach hour 49 are alarmed at that moment.
 
-The fitting code was first tested on 20,000 simulated patients with known coefficients. It recovered them and matched `statsmodels`.
+### Rehearsal on simulated patients
+
+[notebooks/01_simulation.ipynb](../notebooks/01_simulation.ipynb) simulates stays from known coefficients and sends them through the project's own label and model code. Over 400 runs every coefficient was recovered, with 94–96% of the 95% intervals containing the truth.
+
+The rehearsal also found a mistake in our own pipeline. Patients already positive in their first hour are excluded, but the first hours of all other patients were kept, although no event could occur there. That lowered the estimated risk for ICU hours 1–6 (odds ratio 2.87 instead of 3.27). It was fixed and all models were rerun. The scores barely changed (hazard AUROC 0.791 before, 0.789 after).
+
+### Individual patients
+
+![Risk trajectories of six randomly drawn validation patients](figures/trajectories.png)
+
+[notebooks/02_patient_trajectories.ipynb](../notebooks/02_patient_trajectories.ipynb) follows single validation patients hour by hour. On average, septic patients already have 1.4 times the risk of other patients at the same ICU hour 36 hours before onset, and the gap widens only in the last few hours. The model recognises high-risk patients more than it detects a developing onset. About one in five septic patients gets the first alarm 1 to 12 hours before onset.
 
 ## Pitfalls, demonstrated
 
@@ -89,9 +133,9 @@ Predicting onset within 6 h on validation patients:
 
 | Risk score | Logistic hazard | Tree hazard |
 |---|---|---|
-| Hazard now (honest) | 0.777 | 0.807 |
+| Hazard now (honest) | 0.775 | 0.808 |
 | Chained, today's values frozen (honest) | 0.779 | – |
-| Chained, real future values (**leak**) | 0.795 | 0.829 |
+| Chained, real future values (**leak**) | 0.794 | 0.826 |
 
 The leak adds about 0.02 AUROC. That is small enough to go unnoticed, which is what makes it dangerous.
 
@@ -122,7 +166,7 @@ Predicted and observed risks agree closely for both models. That does not make t
 |---|---|---|---|
 | LightGBM, challenge label | 88% | 38% | 16% |
 | LightGBM, utility regression | 80% | 30% | 18% |
-| Hazard, logit link | 79% | 42% | 13% |
+| Hazard, logit link | 77% | 40% | 13% |
 
 About five in six alarmed patients never develop sepsis. The median first alarm comes 28 to 31 hours before onset, far earlier than the 12 hours the challenge rewards, so many of these are general "high-risk patient" alarms rather than detection of developing sepsis. No model here is ready for clinical use.
 
@@ -144,6 +188,7 @@ python -m sepsis_mining.run --model hazard_logit lgbm_window
 python -m sepsis_mining.pitfalls
 python -m sepsis_mining.evaluate     # needs all finalist runs
 python -m sepsis_mining.figures
+uv run --with jupyterlab jupyter lab notebooks
 ```
 
 Regularised LightGBM runs (`reg2`) add this (Windows PowerShell quoting):
@@ -152,7 +197,7 @@ Regularised LightGBM runs (`reg2`) add this (Windows PowerShell quoting):
 --tag reg2 --params '{\"num_leaves\":8,\"min_data_in_leaf\":2000,\"lambda_l2\":100,\"feature_fraction\":0.3}'
 ```
 
-Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. All finalist and cross-hospital runs reported here come from commit `00eefe6`. They were run twice and gave identical results. Earlier exploratory runs, such as the unregularised LightGBM and the first GRU versions, have an empty commit field.
+Each run writes `results/runs/<run>.json` with its settings, seed, data hash and git commit, and `results/predictions/<run>.parquet` with a score for every validation and test hour. All finalist and cross-hospital runs reported here come from commit `40df587`. Earlier exploratory runs, such as the unregularised LightGBM and the first GRU versions, have an empty commit field.
 
 ## Sources
 

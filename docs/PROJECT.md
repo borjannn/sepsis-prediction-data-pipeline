@@ -70,7 +70,7 @@ NaN|NaN  |NaN |NaN|NaN|NaN|NaN |...|63.71|0     |NaN  |NaN  |-15.65     |1     |
 
 The dataset's creators applied a few rules (Reyna et al. 2020) that matter later:
 
-- Stays with fewer than 8 hourly records were excluded, and records were cut at **2 weeks (336 h)**. So the length of a record is roughly the ICU [length of stay](#los), which is an outcome and must not be used as a feature.
+- Stays with fewer than 8 hourly records were excluded, and records were cut at **2 weeks (336 h)**. So the length of a record is roughly the ICU [length of stay](#los), which is an outcome and must not be used as a feature. Record length also differs sharply by outcome: almost no non-septic record exceeds 60 h, while about a third of septic ones do. ICU time therefore gives the outcome away late in the stay (see [MODELLING.md](MODELLING.md#the-length-of-the-record-gives-the-answer-away)).
 - Patients whose sepsis began less than 4 h after ICU admission were excluded.
 - The data comes from three hospital systems. Only A and B are public. The challenge's hidden test set also drew on a third, unseen hospital C.
 

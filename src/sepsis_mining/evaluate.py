@@ -34,6 +34,7 @@ ENSEMBLE = [
     "GRU, challenge label",
 ]
 REFERENCE = "LightGBM, challenge label"
+EARLY_HOURS = 48
 PROBABILITY_TARGET = {
     "Logistic, 6 h window": "y_window",
     "Hazard, logit link": "y_hazard",
@@ -89,6 +90,18 @@ def main() -> None:
             "ci": {k: interval(v) for k, v in boot[m].items()},
             "diff_vs_reference": {k: interval(boot[m][k] - boot[REFERENCE][k]) for k in boot[m]},
         }
+    # Non-septic records almost never exceed 60 hours, so late hours reveal the outcome.
+    # Same scores and thresholds, counted on the first 48 recorded hours only.
+    early = (te["row"] < EARLY_HOURS).to_numpy()
+    early_labels = te.filter(early)
+    early_scores = {m: s[early] for m, s in test.items()}
+    early_boot = metrics.bootstrap(early_scores, thr, early_labels)
+    for m, s in early_scores.items():
+        e = metrics.evaluate(s, early_labels, thr[m])
+        keep = ("utility", "auroc", "auprc", "onset6h_auroc", "nonseptic_patients_alarmed")
+        models[m]["test_first_48h"] = {k: e[k] for k in keep} | {
+            "ci": {k: interval(v) for k, v in early_boot[m].items()}
+        }
     calib = {}
     for m, target in PROBABILITY_TARGET.items():
         y = te[target].cast(pl.Float64).to_numpy()
@@ -128,7 +141,8 @@ def main() -> None:
             f"{m:30s} AUROC val {v['auroc']:.3f} test {t['auroc']:.3f} "
             f"[{c['auroc'][0]:.3f}, {c['auroc'][1]:.3f}] | "
             f"utility val {v['utility']:.3f} test {t['utility']:.3f} "
-            f"[{c['utility'][0]:.3f}, {c['utility'][1]:.3f}]"
+            f"[{c['utility'][0]:.3f}, {c['utility'][1]:.3f}] | first 48 h: "
+            f"AUROC {r['test_first_48h']['auroc']:.3f} utility {r['test_first_48h']['utility']:.3f}"
         )
     for k, c in cross.items():
         print(f"{k:42s} AUROC {c['auroc']:.3f} utility {c['utility']:.3f}")
