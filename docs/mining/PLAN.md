@@ -639,34 +639,34 @@ We do not have a deadline yet. If time is short, drop work in this order: Bayesi
 
 | Task | Owner | Implemented | Owner reviewed |
 |---|---|---|---|
-| B1a Environment | Borjan | ☐ | ☐ |
-| B1b Pipeline fixes | Borjan | ☐ | ☐ |
-| M0 How we work | Martin | ☐ | ☐ |
-| B2 Exploration notebook | Borjan | ☐ | ☐ |
-| B3 Variable dictionary | Borjan | ☐ | ☐ |
-| L1 Paper table | All | ☐ | ☐ |
-| M1 Artefact in the literature | Martin | ☐ | ☐ |
-| L2 Synthesis | Andrej | ☐ | ☐ |
-| B4 Targets and risk set | Borjan | ☐ | ☐ |
-| B5 Features and preprocessing | Borjan | ☐ | ☐ |
-| M2 Simulator | Martin | ☐ | ☐ |
-| M3 Recovery and breakage study | Martin | ☐ | ☐ |
-| A1 Hazard model code | Andrej | ☐ | ☐ |
-| A2 Dynamic logistic model | Andrej | ☐ | ☐ |
-| A3 Hazard on real data | Andrej | ☐ | ☐ |
-| A4 Boosted trees | Andrej | ☐ | ☐ |
-| A5 Bayesian model | Andrej | ☐ | ☐ |
-| A6 Cumulative-hazard leakage | Andrej | ☐ | ☐ |
-| M4 Patient vs row split | Martin | ☐ | ☐ |
-| B6 Missingness paradox | Borjan | ☐ | ☐ |
-| B7 ICU-time artefact | Borjan | ☐ | ☐ |
-| M5 Calibration and alarms | Martin | ☐ | ☐ |
-| E1 Metrics library | Martin | ☐ | ☐ |
-| E2 Validation results | Martin | ☐ | ☐ |
-| E3 Final test run | Martin | ☐ | ☐ |
-| P1 Paper | All | ☐ | ☐ |
-| P2 Slides | All | ☐ | ☐ |
-| P3 Final repository check | All | ☐ | ☐ |
+| B1a Environment | Borjan | ☑ | ☐ |
+| B1b Pipeline fixes | Borjan | ☑ | ☐ |
+| M0 How we work | Martin | ☑ | ☐ |
+| B2 Exploration notebook | Borjan | ☑ | ☐ |
+| B3 Variable dictionary | Borjan | ☑ | ☐ |
+| L1 Paper table | All | ☑ | ☐ |
+| M1 Artefact in the literature | Martin | ☑ | ☐ |
+| L2 Synthesis | Andrej | ☑ | ☐ |
+| B4 Targets and risk set | Borjan | ☑ | ☐ |
+| B5 Features and preprocessing | Borjan | ☑ | ☐ |
+| M2 Simulator | Martin | ☑ | ☐ |
+| M3 Recovery and breakage study | Martin | ☑ | ☐ |
+| A1 Hazard model code | Andrej | ☑ | ☐ |
+| A2 Dynamic logistic model | Andrej | ☑ | ☐ |
+| A3 Hazard on real data | Andrej | ☑ | ☐ |
+| A4 Boosted trees | Andrej | ☑ | ☐ |
+| A5 Bayesian model | Andrej | ☑ | ☐ |
+| A6 Cumulative-hazard leakage | Andrej | ☑ | ☐ |
+| M4 Patient vs row split | Martin | ☑ | ☐ |
+| B6 Missingness paradox | Borjan | ☑ | ☐ |
+| B7 ICU-time artefact | Borjan | ☑ | ☐ |
+| M5 Calibration and alarms | Martin | ☑ | ☐ |
+| E1 Metrics library | Martin | ☑ | ☐ |
+| E2 Validation results | Martin | ☑ | ☐ |
+| E3 Final test run | Martin | ☑ | ☐ |
+| P1 Paper | All | ☑ | ☐ |
+| P2 Slides | All | ☑ | ☐ |
+| P3 Final repository check (prediction files still to be uploaded as a release) | All | ☑ | ☐ |
 
 ---
 

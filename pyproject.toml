@@ -1,7 +1,7 @@
 [project]
 name = "sepsis-pipeline"
 version = "0.1.0"
-description = "ETL pipeline and data warehouse for the PhysioNet/CinC 2019 sepsis dataset"
+description = "Data warehouse and interpretable early-warning models for the PhysioNet/CinC 2019 sepsis dataset"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -21,16 +21,33 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.9",
 ]
+mining = [
+    "numpy>=2.3",
+    "scipy>=1.16",
+    "scikit-learn>=1.7",
+    "statsmodels>=0.14.5",
+    "lightgbm>=4.6",
+    "matplotlib>=3.10",
+    "pyyaml>=6.0",
+    "pymc>=5.25",
+    "nutpie>=0.15",
+    "arviz>=0.22",
+    "jupytext>=1.17",
+    "nbconvert>=7.16",
+    "ipykernel>=6.29",
+    "python-pptx>=1.0",
+]
 
 [project.scripts]
 sepsis = "sepsis_pipeline.cli:app"
+sepsis-mining = "sepsis_mining.cli:app"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/sepsis_pipeline"]
+packages = ["src/sepsis_pipeline", "src/sepsis_mining"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -51,3 +68,9 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM"]
 [tool.ruff.lint.flake8-bugbear]
 # Typer declares CLI options as call defaults by design.
 extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+[tool.ruff.lint.per-file-ignores]
+# A table of prose, easier to read and edit with one variable per line.
+"src/sepsis_mining/studies/variables.py" = ["E501"]
+# Slide text and speaker notes.
+"paper/slides.py" = ["E501"]

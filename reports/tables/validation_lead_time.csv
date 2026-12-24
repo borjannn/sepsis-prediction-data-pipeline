@@ -1,0 +1,631 @@
+model,group,patients,hours_before_onset,share_already_alarmed
+logit_vm,all,375,-9,0.57867
+logit_vm,all,375,-8,0.57867
+logit_vm,all,375,-7,0.57867
+logit_vm,all,375,-6,0.57867
+logit_vm,all,375,-5,0.57867
+logit_vm,all,375,-4,0.57867
+logit_vm,all,375,-3,0.57867
+logit_vm,all,375,-2,0.57067
+logit_vm,all,375,-1,0.56
+logit_vm,all,375,0,0.55467
+logit_vm,all,375,1,0.54133
+logit_vm,all,375,2,0.54133
+logit_vm,all,375,3,0.53067
+logit_vm,all,375,4,0.52
+logit_vm,all,375,5,0.51733
+logit_vm,all,375,6,0.512
+logit_vm,all,375,7,0.49867
+logit_vm,all,375,8,0.49067
+logit_vm,all,375,9,0.48267
+logit_vm,all,375,10,0.47467
+logit_vm,all,375,11,0.46667
+logit_vm,all,375,12,0.46133
+logit_vm,all,375,13,0.45333
+logit_vm,all,375,14,0.448
+logit_vm,all,375,15,0.43733
+logit_vm,all,375,16,0.43733
+logit_vm,all,375,17,0.432
+logit_vm,all,375,18,0.42133
+logit_vm,all,375,19,0.408
+logit_vm,all,375,20,0.4
+logit_vm,all,375,21,0.392
+logit_vm,all,375,22,0.384
+logit_vm,all,375,23,0.376
+logit_vm,all,375,24,0.35733
+logit_vm,all,375,25,0.35467
+logit_vm,all,375,26,0.35467
+logit_vm,all,375,27,0.34933
+logit_vm,all,375,28,0.344
+logit_vm,all,375,29,0.34133
+logit_vm,all,375,30,0.33333
+logit_vm,all,375,31,0.32533
+logit_vm,all,375,32,0.32533
+logit_vm,all,375,33,0.31733
+logit_vm,all,375,34,0.31467
+logit_vm,all,375,35,0.30933
+logit_vm,all,375,36,0.30667
+logit_vm,all,375,37,0.29867
+logit_vm,all,375,38,0.296
+logit_vm,all,375,39,0.29067
+logit_vm,all,375,40,0.288
+logit_vm,all,375,41,0.28267
+logit_vm,all,375,42,0.28
+logit_vm,all,375,43,0.272
+logit_vm,all,375,44,0.272
+logit_vm,all,375,45,0.264
+logit_vm,all,375,46,0.264
+logit_vm,all,375,47,0.264
+logit_vm,all,375,48,0.25867
+logit_vm,all,375,49,0.25867
+logit_vm,all,375,50,0.25333
+logit_vm,all,375,51,0.248
+logit_vm,all,375,52,0.24267
+logit_vm,all,375,53,0.24
+logit_vm,all,375,54,0.232
+logit_vm,all,375,55,0.22933
+logit_vm,all,375,56,0.22667
+logit_vm,all,375,57,0.22133
+logit_vm,all,375,58,0.216
+logit_vm,all,375,59,0.21067
+logit_vm,all,375,60,0.208
+logit_vm,label by hour 48,211,-9,0.25118
+logit_vm,label by hour 48,211,-8,0.25118
+logit_vm,label by hour 48,211,-7,0.25118
+logit_vm,label by hour 48,211,-6,0.25118
+logit_vm,label by hour 48,211,-5,0.25118
+logit_vm,label by hour 48,211,-4,0.25118
+logit_vm,label by hour 48,211,-3,0.25118
+logit_vm,label by hour 48,211,-2,0.23697
+logit_vm,label by hour 48,211,-1,0.21801
+logit_vm,label by hour 48,211,0,0.20853
+logit_vm,label by hour 48,211,1,0.18483
+logit_vm,label by hour 48,211,2,0.18483
+logit_vm,label by hour 48,211,3,0.16588
+logit_vm,label by hour 48,211,4,0.14692
+logit_vm,label by hour 48,211,5,0.14218
+logit_vm,label by hour 48,211,6,0.13744
+logit_vm,label by hour 48,211,7,0.13744
+logit_vm,label by hour 48,211,8,0.13744
+logit_vm,label by hour 48,211,9,0.12796
+logit_vm,label by hour 48,211,10,0.12796
+logit_vm,label by hour 48,211,11,0.11848
+logit_vm,label by hour 48,211,12,0.11374
+logit_vm,label by hour 48,211,13,0.109
+logit_vm,label by hour 48,211,14,0.099526
+logit_vm,label by hour 48,211,15,0.085308
+logit_vm,label by hour 48,211,16,0.085308
+logit_vm,label by hour 48,211,17,0.080569
+logit_vm,label by hour 48,211,18,0.080569
+logit_vm,label by hour 48,211,19,0.075829
+logit_vm,label by hour 48,211,20,0.066351
+logit_vm,label by hour 48,211,21,0.061611
+logit_vm,label by hour 48,211,22,0.056872
+logit_vm,label by hour 48,211,23,0.047393
+logit_vm,label by hour 48,211,24,0.047393
+logit_vm,label by hour 48,211,25,0.042654
+logit_vm,label by hour 48,211,26,0.042654
+logit_vm,label by hour 48,211,27,0.042654
+logit_vm,label by hour 48,211,28,0.042654
+logit_vm,label by hour 48,211,29,0.042654
+logit_vm,label by hour 48,211,30,0.037915
+logit_vm,label by hour 48,211,31,0.037915
+logit_vm,label by hour 48,211,32,0.037915
+logit_vm,label by hour 48,211,33,0.033175
+logit_vm,label by hour 48,211,34,0.033175
+logit_vm,label by hour 48,211,35,0.033175
+logit_vm,label by hour 48,211,36,0.033175
+logit_vm,label by hour 48,211,37,0.028436
+logit_vm,label by hour 48,211,38,0.028436
+logit_vm,label by hour 48,211,39,0.018957
+logit_vm,label by hour 48,211,40,0.018957
+logit_vm,label by hour 48,211,41,0.014218
+logit_vm,label by hour 48,211,42,0.014218
+logit_vm,label by hour 48,211,43,0.0047393
+logit_vm,label by hour 48,211,44,0.0047393
+logit_vm,label by hour 48,211,45,0.0047393
+logit_vm,label by hour 48,211,46,0.0047393
+logit_vm,label by hour 48,211,47,0.0047393
+logit_vm,label by hour 48,211,48,0.0047393
+logit_vm,label by hour 48,211,49,0.0047393
+logit_vm,label by hour 48,211,50,0.0
+logit_vm,label by hour 48,211,51,0.0
+logit_vm,label by hour 48,211,52,0.0
+logit_vm,label by hour 48,211,53,0.0
+logit_vm,label by hour 48,211,54,0.0
+logit_vm,label by hour 48,211,55,0.0
+logit_vm,label by hour 48,211,56,0.0
+logit_vm,label by hour 48,211,57,0.0
+logit_vm,label by hour 48,211,58,0.0
+logit_vm,label by hour 48,211,59,0.0
+logit_vm,label by hour 48,211,60,0.0
+logit_vm,label after hour 48,164,-9,1.0
+logit_vm,label after hour 48,164,-8,1.0
+logit_vm,label after hour 48,164,-7,1.0
+logit_vm,label after hour 48,164,-6,1.0
+logit_vm,label after hour 48,164,-5,1.0
+logit_vm,label after hour 48,164,-4,1.0
+logit_vm,label after hour 48,164,-3,1.0
+logit_vm,label after hour 48,164,-2,1.0
+logit_vm,label after hour 48,164,-1,1.0
+logit_vm,label after hour 48,164,0,1.0
+logit_vm,label after hour 48,164,1,1.0
+logit_vm,label after hour 48,164,2,1.0
+logit_vm,label after hour 48,164,3,1.0
+logit_vm,label after hour 48,164,4,1.0
+logit_vm,label after hour 48,164,5,1.0
+logit_vm,label after hour 48,164,6,0.9939
+logit_vm,label after hour 48,164,7,0.96341
+logit_vm,label after hour 48,164,8,0.94512
+logit_vm,label after hour 48,164,9,0.93902
+logit_vm,label after hour 48,164,10,0.92073
+logit_vm,label after hour 48,164,11,0.91463
+logit_vm,label after hour 48,164,12,0.90854
+logit_vm,label after hour 48,164,13,0.89634
+logit_vm,label after hour 48,164,14,0.89634
+logit_vm,label after hour 48,164,15,0.89024
+logit_vm,label after hour 48,164,16,0.89024
+logit_vm,label after hour 48,164,17,0.88415
+logit_vm,label after hour 48,164,18,0.85976
+logit_vm,label after hour 48,164,19,0.83537
+logit_vm,label after hour 48,164,20,0.82927
+logit_vm,label after hour 48,164,21,0.81707
+logit_vm,label after hour 48,164,22,0.80488
+logit_vm,label after hour 48,164,23,0.79878
+logit_vm,label after hour 48,164,24,0.7561
+logit_vm,label after hour 48,164,25,0.7561
+logit_vm,label after hour 48,164,26,0.7561
+logit_vm,label after hour 48,164,27,0.7439
+logit_vm,label after hour 48,164,28,0.73171
+logit_vm,label after hour 48,164,29,0.72561
+logit_vm,label after hour 48,164,30,0.71341
+logit_vm,label after hour 48,164,31,0.69512
+logit_vm,label after hour 48,164,32,0.69512
+logit_vm,label after hour 48,164,33,0.68293
+logit_vm,label after hour 48,164,34,0.67683
+logit_vm,label after hour 48,164,35,0.66463
+logit_vm,label after hour 48,164,36,0.65854
+logit_vm,label after hour 48,164,37,0.64634
+logit_vm,label after hour 48,164,38,0.64024
+logit_vm,label after hour 48,164,39,0.64024
+logit_vm,label after hour 48,164,40,0.63415
+logit_vm,label after hour 48,164,41,0.62805
+logit_vm,label after hour 48,164,42,0.62195
+logit_vm,label after hour 48,164,43,0.61585
+logit_vm,label after hour 48,164,44,0.61585
+logit_vm,label after hour 48,164,45,0.59756
+logit_vm,label after hour 48,164,46,0.59756
+logit_vm,label after hour 48,164,47,0.59756
+logit_vm,label after hour 48,164,48,0.58537
+logit_vm,label after hour 48,164,49,0.58537
+logit_vm,label after hour 48,164,50,0.57927
+logit_vm,label after hour 48,164,51,0.56707
+logit_vm,label after hour 48,164,52,0.55488
+logit_vm,label after hour 48,164,53,0.54878
+logit_vm,label after hour 48,164,54,0.53049
+logit_vm,label after hour 48,164,55,0.52439
+logit_vm,label after hour 48,164,56,0.51829
+logit_vm,label after hour 48,164,57,0.5061
+logit_vm,label after hour 48,164,58,0.4939
+logit_vm,label after hour 48,164,59,0.48171
+logit_vm,label after hour 48,164,60,0.47561
+lgbm_all,all,375,-9,0.624
+lgbm_all,all,375,-8,0.624
+lgbm_all,all,375,-7,0.624
+lgbm_all,all,375,-6,0.624
+lgbm_all,all,375,-5,0.624
+lgbm_all,all,375,-4,0.624
+lgbm_all,all,375,-3,0.624
+lgbm_all,all,375,-2,0.624
+lgbm_all,all,375,-1,0.61333
+lgbm_all,all,375,0,0.608
+lgbm_all,all,375,1,0.6
+lgbm_all,all,375,2,0.58933
+lgbm_all,all,375,3,0.58133
+lgbm_all,all,375,4,0.57333
+lgbm_all,all,375,5,0.56533
+lgbm_all,all,375,6,0.55467
+lgbm_all,all,375,7,0.54133
+lgbm_all,all,375,8,0.53067
+lgbm_all,all,375,9,0.52267
+lgbm_all,all,375,10,0.51733
+lgbm_all,all,375,11,0.51467
+lgbm_all,all,375,12,0.50133
+lgbm_all,all,375,13,0.49867
+lgbm_all,all,375,14,0.48533
+lgbm_all,all,375,15,0.47733
+lgbm_all,all,375,16,0.47733
+lgbm_all,all,375,17,0.46667
+lgbm_all,all,375,18,0.45333
+lgbm_all,all,375,19,0.448
+lgbm_all,all,375,20,0.44
+lgbm_all,all,375,21,0.432
+lgbm_all,all,375,22,0.424
+lgbm_all,all,375,23,0.42133
+lgbm_all,all,375,24,0.41333
+lgbm_all,all,375,25,0.4
+lgbm_all,all,375,26,0.39733
+lgbm_all,all,375,27,0.384
+lgbm_all,all,375,28,0.384
+lgbm_all,all,375,29,0.37333
+lgbm_all,all,375,30,0.36533
+lgbm_all,all,375,31,0.36533
+lgbm_all,all,375,32,0.35733
+lgbm_all,all,375,33,0.352
+lgbm_all,all,375,34,0.352
+lgbm_all,all,375,35,0.34667
+lgbm_all,all,375,36,0.33867
+lgbm_all,all,375,37,0.336
+lgbm_all,all,375,38,0.33333
+lgbm_all,all,375,39,0.33067
+lgbm_all,all,375,40,0.32533
+lgbm_all,all,375,41,0.312
+lgbm_all,all,375,42,0.30933
+lgbm_all,all,375,43,0.304
+lgbm_all,all,375,44,0.29333
+lgbm_all,all,375,45,0.29333
+lgbm_all,all,375,46,0.288
+lgbm_all,all,375,47,0.28533
+lgbm_all,all,375,48,0.28267
+lgbm_all,all,375,49,0.27467
+lgbm_all,all,375,50,0.26933
+lgbm_all,all,375,51,0.256
+lgbm_all,all,375,52,0.256
+lgbm_all,all,375,53,0.25067
+lgbm_all,all,375,54,0.24533
+lgbm_all,all,375,55,0.24533
+lgbm_all,all,375,56,0.24533
+lgbm_all,all,375,57,0.24
+lgbm_all,all,375,58,0.232
+lgbm_all,all,375,59,0.22133
+lgbm_all,all,375,60,0.21867
+lgbm_all,label by hour 48,211,-9,0.33175
+lgbm_all,label by hour 48,211,-8,0.33175
+lgbm_all,label by hour 48,211,-7,0.33175
+lgbm_all,label by hour 48,211,-6,0.33175
+lgbm_all,label by hour 48,211,-5,0.33175
+lgbm_all,label by hour 48,211,-4,0.33175
+lgbm_all,label by hour 48,211,-3,0.33175
+lgbm_all,label by hour 48,211,-2,0.33175
+lgbm_all,label by hour 48,211,-1,0.3128
+lgbm_all,label by hour 48,211,0,0.30332
+lgbm_all,label by hour 48,211,1,0.2891
+lgbm_all,label by hour 48,211,2,0.27014
+lgbm_all,label by hour 48,211,3,0.25592
+lgbm_all,label by hour 48,211,4,0.24171
+lgbm_all,label by hour 48,211,5,0.23223
+lgbm_all,label by hour 48,211,6,0.22749
+lgbm_all,label by hour 48,211,7,0.21327
+lgbm_all,label by hour 48,211,8,0.20853
+lgbm_all,label by hour 48,211,9,0.20379
+lgbm_all,label by hour 48,211,10,0.19905
+lgbm_all,label by hour 48,211,11,0.19431
+lgbm_all,label by hour 48,211,12,0.18009
+lgbm_all,label by hour 48,211,13,0.17536
+lgbm_all,label by hour 48,211,14,0.16114
+lgbm_all,label by hour 48,211,15,0.14692
+lgbm_all,label by hour 48,211,16,0.14692
+lgbm_all,label by hour 48,211,17,0.14692
+lgbm_all,label by hour 48,211,18,0.12796
+lgbm_all,label by hour 48,211,19,0.12322
+lgbm_all,label by hour 48,211,20,0.11374
+lgbm_all,label by hour 48,211,21,0.11374
+lgbm_all,label by hour 48,211,22,0.109
+lgbm_all,label by hour 48,211,23,0.10427
+lgbm_all,label by hour 48,211,24,0.094787
+lgbm_all,label by hour 48,211,25,0.075829
+lgbm_all,label by hour 48,211,26,0.075829
+lgbm_all,label by hour 48,211,27,0.075829
+lgbm_all,label by hour 48,211,28,0.075829
+lgbm_all,label by hour 48,211,29,0.075829
+lgbm_all,label by hour 48,211,30,0.061611
+lgbm_all,label by hour 48,211,31,0.061611
+lgbm_all,label by hour 48,211,32,0.056872
+lgbm_all,label by hour 48,211,33,0.056872
+lgbm_all,label by hour 48,211,34,0.056872
+lgbm_all,label by hour 48,211,35,0.052133
+lgbm_all,label by hour 48,211,36,0.047393
+lgbm_all,label by hour 48,211,37,0.042654
+lgbm_all,label by hour 48,211,38,0.037915
+lgbm_all,label by hour 48,211,39,0.037915
+lgbm_all,label by hour 48,211,40,0.033175
+lgbm_all,label by hour 48,211,41,0.028436
+lgbm_all,label by hour 48,211,42,0.028436
+lgbm_all,label by hour 48,211,43,0.023697
+lgbm_all,label by hour 48,211,44,0.014218
+lgbm_all,label by hour 48,211,45,0.014218
+lgbm_all,label by hour 48,211,46,0.0094787
+lgbm_all,label by hour 48,211,47,0.0094787
+lgbm_all,label by hour 48,211,48,0.0094787
+lgbm_all,label by hour 48,211,49,0.0047393
+lgbm_all,label by hour 48,211,50,0.0
+lgbm_all,label by hour 48,211,51,0.0
+lgbm_all,label by hour 48,211,52,0.0
+lgbm_all,label by hour 48,211,53,0.0
+lgbm_all,label by hour 48,211,54,0.0
+lgbm_all,label by hour 48,211,55,0.0
+lgbm_all,label by hour 48,211,56,0.0
+lgbm_all,label by hour 48,211,57,0.0
+lgbm_all,label by hour 48,211,58,0.0
+lgbm_all,label by hour 48,211,59,0.0
+lgbm_all,label by hour 48,211,60,0.0
+lgbm_all,label after hour 48,164,-9,1.0
+lgbm_all,label after hour 48,164,-8,1.0
+lgbm_all,label after hour 48,164,-7,1.0
+lgbm_all,label after hour 48,164,-6,1.0
+lgbm_all,label after hour 48,164,-5,1.0
+lgbm_all,label after hour 48,164,-4,1.0
+lgbm_all,label after hour 48,164,-3,1.0
+lgbm_all,label after hour 48,164,-2,1.0
+lgbm_all,label after hour 48,164,-1,1.0
+lgbm_all,label after hour 48,164,0,1.0
+lgbm_all,label after hour 48,164,1,1.0
+lgbm_all,label after hour 48,164,2,1.0
+lgbm_all,label after hour 48,164,3,1.0
+lgbm_all,label after hour 48,164,4,1.0
+lgbm_all,label after hour 48,164,5,0.9939
+lgbm_all,label after hour 48,164,6,0.97561
+lgbm_all,label after hour 48,164,7,0.96341
+lgbm_all,label after hour 48,164,8,0.94512
+lgbm_all,label after hour 48,164,9,0.93293
+lgbm_all,label after hour 48,164,10,0.92683
+lgbm_all,label after hour 48,164,11,0.92683
+lgbm_all,label after hour 48,164,12,0.91463
+lgbm_all,label after hour 48,164,13,0.91463
+lgbm_all,label after hour 48,164,14,0.90244
+lgbm_all,label after hour 48,164,15,0.90244
+lgbm_all,label after hour 48,164,16,0.90244
+lgbm_all,label after hour 48,164,17,0.87805
+lgbm_all,label after hour 48,164,18,0.87195
+lgbm_all,label after hour 48,164,19,0.86585
+lgbm_all,label after hour 48,164,20,0.85976
+lgbm_all,label after hour 48,164,21,0.84146
+lgbm_all,label after hour 48,164,22,0.82927
+lgbm_all,label after hour 48,164,23,0.82927
+lgbm_all,label after hour 48,164,24,0.82317
+lgbm_all,label after hour 48,164,25,0.81707
+lgbm_all,label after hour 48,164,26,0.81098
+lgbm_all,label after hour 48,164,27,0.78049
+lgbm_all,label after hour 48,164,28,0.78049
+lgbm_all,label after hour 48,164,29,0.7561
+lgbm_all,label after hour 48,164,30,0.7561
+lgbm_all,label after hour 48,164,31,0.7561
+lgbm_all,label after hour 48,164,32,0.7439
+lgbm_all,label after hour 48,164,33,0.73171
+lgbm_all,label after hour 48,164,34,0.73171
+lgbm_all,label after hour 48,164,35,0.72561
+lgbm_all,label after hour 48,164,36,0.71341
+lgbm_all,label after hour 48,164,37,0.71341
+lgbm_all,label after hour 48,164,38,0.71341
+lgbm_all,label after hour 48,164,39,0.70732
+lgbm_all,label after hour 48,164,40,0.70122
+lgbm_all,label after hour 48,164,41,0.67683
+lgbm_all,label after hour 48,164,42,0.67073
+lgbm_all,label after hour 48,164,43,0.66463
+lgbm_all,label after hour 48,164,44,0.65244
+lgbm_all,label after hour 48,164,45,0.65244
+lgbm_all,label after hour 48,164,46,0.64634
+lgbm_all,label after hour 48,164,47,0.64024
+lgbm_all,label after hour 48,164,48,0.63415
+lgbm_all,label after hour 48,164,49,0.62195
+lgbm_all,label after hour 48,164,50,0.61585
+lgbm_all,label after hour 48,164,51,0.58537
+lgbm_all,label after hour 48,164,52,0.58537
+lgbm_all,label after hour 48,164,53,0.57317
+lgbm_all,label after hour 48,164,54,0.56098
+lgbm_all,label after hour 48,164,55,0.56098
+lgbm_all,label after hour 48,164,56,0.56098
+lgbm_all,label after hour 48,164,57,0.54878
+lgbm_all,label after hour 48,164,58,0.53049
+lgbm_all,label after hour 48,164,59,0.5061
+lgbm_all,label after hour 48,164,60,0.5
+hour_rule,all,375,-9,0.49867
+hour_rule,all,375,-8,0.49867
+hour_rule,all,375,-7,0.49867
+hour_rule,all,375,-6,0.49867
+hour_rule,all,375,-5,0.49867
+hour_rule,all,375,-4,0.49867
+hour_rule,all,375,-3,0.49867
+hour_rule,all,375,-2,0.488
+hour_rule,all,375,-1,0.48267
+hour_rule,all,375,0,0.472
+hour_rule,all,375,1,0.46667
+hour_rule,all,375,2,0.464
+hour_rule,all,375,3,0.45067
+hour_rule,all,375,4,0.44267
+hour_rule,all,375,5,0.44
+hour_rule,all,375,6,0.43733
+hour_rule,all,375,7,0.42667
+hour_rule,all,375,8,0.416
+hour_rule,all,375,9,0.41333
+hour_rule,all,375,10,0.40533
+hour_rule,all,375,11,0.4
+hour_rule,all,375,12,0.39467
+hour_rule,all,375,13,0.38933
+hour_rule,all,375,14,0.38933
+hour_rule,all,375,15,0.384
+hour_rule,all,375,16,0.384
+hour_rule,all,375,17,0.38133
+hour_rule,all,375,18,0.37067
+hour_rule,all,375,19,0.36267
+hour_rule,all,375,20,0.35733
+hour_rule,all,375,21,0.352
+hour_rule,all,375,22,0.34667
+hour_rule,all,375,23,0.344
+hour_rule,all,375,24,0.32533
+hour_rule,all,375,25,0.32
+hour_rule,all,375,26,0.31733
+hour_rule,all,375,27,0.312
+hour_rule,all,375,28,0.30667
+hour_rule,all,375,29,0.304
+hour_rule,all,375,30,0.296
+hour_rule,all,375,31,0.288
+hour_rule,all,375,32,0.288
+hour_rule,all,375,33,0.28267
+hour_rule,all,375,34,0.28
+hour_rule,all,375,35,0.27467
+hour_rule,all,375,36,0.272
+hour_rule,all,375,37,0.272
+hour_rule,all,375,38,0.26933
+hour_rule,all,375,39,0.26667
+hour_rule,all,375,40,0.26133
+hour_rule,all,375,41,0.25867
+hour_rule,all,375,42,0.25067
+hour_rule,all,375,43,0.248
+hour_rule,all,375,44,0.248
+hour_rule,all,375,45,0.24267
+hour_rule,all,375,46,0.24267
+hour_rule,all,375,47,0.24
+hour_rule,all,375,48,0.232
+hour_rule,all,375,49,0.22933
+hour_rule,all,375,50,0.22933
+hour_rule,all,375,51,0.22667
+hour_rule,all,375,52,0.224
+hour_rule,all,375,53,0.22133
+hour_rule,all,375,54,0.21333
+hour_rule,all,375,55,0.208
+hour_rule,all,375,56,0.20533
+hour_rule,all,375,57,0.2
+hour_rule,all,375,58,0.19467
+hour_rule,all,375,59,0.184
+hour_rule,all,375,60,0.17867
+hour_rule,label by hour 48,211,-9,0.109
+hour_rule,label by hour 48,211,-8,0.109
+hour_rule,label by hour 48,211,-7,0.109
+hour_rule,label by hour 48,211,-6,0.109
+hour_rule,label by hour 48,211,-5,0.109
+hour_rule,label by hour 48,211,-4,0.109
+hour_rule,label by hour 48,211,-3,0.109
+hour_rule,label by hour 48,211,-2,0.090047
+hour_rule,label by hour 48,211,-1,0.080569
+hour_rule,label by hour 48,211,0,0.061611
+hour_rule,label by hour 48,211,1,0.052133
+hour_rule,label by hour 48,211,2,0.047393
+hour_rule,label by hour 48,211,3,0.023697
+hour_rule,label by hour 48,211,4,0.0094787
+hour_rule,label by hour 48,211,5,0.0047393
+hour_rule,label by hour 48,211,6,0.0
+hour_rule,label by hour 48,211,7,0.0
+hour_rule,label by hour 48,211,8,0.0
+hour_rule,label by hour 48,211,9,0.0
+hour_rule,label by hour 48,211,10,0.0
+hour_rule,label by hour 48,211,11,0.0
+hour_rule,label by hour 48,211,12,0.0
+hour_rule,label by hour 48,211,13,0.0
+hour_rule,label by hour 48,211,14,0.0
+hour_rule,label by hour 48,211,15,0.0
+hour_rule,label by hour 48,211,16,0.0
+hour_rule,label by hour 48,211,17,0.0
+hour_rule,label by hour 48,211,18,0.0
+hour_rule,label by hour 48,211,19,0.0
+hour_rule,label by hour 48,211,20,0.0
+hour_rule,label by hour 48,211,21,0.0
+hour_rule,label by hour 48,211,22,0.0
+hour_rule,label by hour 48,211,23,0.0
+hour_rule,label by hour 48,211,24,0.0
+hour_rule,label by hour 48,211,25,0.0
+hour_rule,label by hour 48,211,26,0.0
+hour_rule,label by hour 48,211,27,0.0
+hour_rule,label by hour 48,211,28,0.0
+hour_rule,label by hour 48,211,29,0.0
+hour_rule,label by hour 48,211,30,0.0
+hour_rule,label by hour 48,211,31,0.0
+hour_rule,label by hour 48,211,32,0.0
+hour_rule,label by hour 48,211,33,0.0
+hour_rule,label by hour 48,211,34,0.0
+hour_rule,label by hour 48,211,35,0.0
+hour_rule,label by hour 48,211,36,0.0
+hour_rule,label by hour 48,211,37,0.0
+hour_rule,label by hour 48,211,38,0.0
+hour_rule,label by hour 48,211,39,0.0
+hour_rule,label by hour 48,211,40,0.0
+hour_rule,label by hour 48,211,41,0.0
+hour_rule,label by hour 48,211,42,0.0
+hour_rule,label by hour 48,211,43,0.0
+hour_rule,label by hour 48,211,44,0.0
+hour_rule,label by hour 48,211,45,0.0
+hour_rule,label by hour 48,211,46,0.0
+hour_rule,label by hour 48,211,47,0.0
+hour_rule,label by hour 48,211,48,0.0
+hour_rule,label by hour 48,211,49,0.0
+hour_rule,label by hour 48,211,50,0.0
+hour_rule,label by hour 48,211,51,0.0
+hour_rule,label by hour 48,211,52,0.0
+hour_rule,label by hour 48,211,53,0.0
+hour_rule,label by hour 48,211,54,0.0
+hour_rule,label by hour 48,211,55,0.0
+hour_rule,label by hour 48,211,56,0.0
+hour_rule,label by hour 48,211,57,0.0
+hour_rule,label by hour 48,211,58,0.0
+hour_rule,label by hour 48,211,59,0.0
+hour_rule,label by hour 48,211,60,0.0
+hour_rule,label after hour 48,164,-9,1.0
+hour_rule,label after hour 48,164,-8,1.0
+hour_rule,label after hour 48,164,-7,1.0
+hour_rule,label after hour 48,164,-6,1.0
+hour_rule,label after hour 48,164,-5,1.0
+hour_rule,label after hour 48,164,-4,1.0
+hour_rule,label after hour 48,164,-3,1.0
+hour_rule,label after hour 48,164,-2,1.0
+hour_rule,label after hour 48,164,-1,1.0
+hour_rule,label after hour 48,164,0,1.0
+hour_rule,label after hour 48,164,1,1.0
+hour_rule,label after hour 48,164,2,1.0
+hour_rule,label after hour 48,164,3,1.0
+hour_rule,label after hour 48,164,4,1.0
+hour_rule,label after hour 48,164,5,1.0
+hour_rule,label after hour 48,164,6,1.0
+hour_rule,label after hour 48,164,7,0.97561
+hour_rule,label after hour 48,164,8,0.95122
+hour_rule,label after hour 48,164,9,0.94512
+hour_rule,label after hour 48,164,10,0.92683
+hour_rule,label after hour 48,164,11,0.91463
+hour_rule,label after hour 48,164,12,0.90244
+hour_rule,label after hour 48,164,13,0.89024
+hour_rule,label after hour 48,164,14,0.89024
+hour_rule,label after hour 48,164,15,0.87805
+hour_rule,label after hour 48,164,16,0.87805
+hour_rule,label after hour 48,164,17,0.87195
+hour_rule,label after hour 48,164,18,0.84756
+hour_rule,label after hour 48,164,19,0.82927
+hour_rule,label after hour 48,164,20,0.81707
+hour_rule,label after hour 48,164,21,0.80488
+hour_rule,label after hour 48,164,22,0.79268
+hour_rule,label after hour 48,164,23,0.78659
+hour_rule,label after hour 48,164,24,0.7439
+hour_rule,label after hour 48,164,25,0.73171
+hour_rule,label after hour 48,164,26,0.72561
+hour_rule,label after hour 48,164,27,0.71341
+hour_rule,label after hour 48,164,28,0.70122
+hour_rule,label after hour 48,164,29,0.69512
+hour_rule,label after hour 48,164,30,0.67683
+hour_rule,label after hour 48,164,31,0.65854
+hour_rule,label after hour 48,164,32,0.65854
+hour_rule,label after hour 48,164,33,0.64634
+hour_rule,label after hour 48,164,34,0.64024
+hour_rule,label after hour 48,164,35,0.62805
+hour_rule,label after hour 48,164,36,0.62195
+hour_rule,label after hour 48,164,37,0.62195
+hour_rule,label after hour 48,164,38,0.61585
+hour_rule,label after hour 48,164,39,0.60976
+hour_rule,label after hour 48,164,40,0.59756
+hour_rule,label after hour 48,164,41,0.59146
+hour_rule,label after hour 48,164,42,0.57317
+hour_rule,label after hour 48,164,43,0.56707
+hour_rule,label after hour 48,164,44,0.56707
+hour_rule,label after hour 48,164,45,0.55488
+hour_rule,label after hour 48,164,46,0.55488
+hour_rule,label after hour 48,164,47,0.54878
+hour_rule,label after hour 48,164,48,0.53049
+hour_rule,label after hour 48,164,49,0.52439
+hour_rule,label after hour 48,164,50,0.52439
+hour_rule,label after hour 48,164,51,0.51829
+hour_rule,label after hour 48,164,52,0.5122
+hour_rule,label after hour 48,164,53,0.5061
+hour_rule,label after hour 48,164,54,0.4878
+hour_rule,label after hour 48,164,55,0.47561
+hour_rule,label after hour 48,164,56,0.46951
+hour_rule,label after hour 48,164,57,0.45732
+hour_rule,label after hour 48,164,58,0.44512
+hour_rule,label after hour 48,164,59,0.42073
+hour_rule,label after hour 48,164,60,0.40854

@@ -1,0 +1,5 @@
+split,evaluated_on,rows,positive_share,auprc,accuracy,auroc,low,high
+rows at random,balanced rows,9612,0.50156,0.96559,0.90501,0.96612,0.9625,0.9695
+"rows at random, only age, admission time and ICU hour",balanced rows,9612,0.50156,0.89843,0.81846,0.9045,0.89802,0.91066
+patients,balanced rows,9460,0.48573,0.77648,0.71121,0.7931,0.77306,0.8108
+patients,all hours,264247,0.017389,0.078913,0.87254,0.79082,0.77224,0.80726

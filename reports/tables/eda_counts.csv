@@ -1,0 +1,7 @@
+split,hospital,patients,patient_hours,septic_patients,septic_pct,already_positive_at_first_record,positive_hours,positive_hours_pct
+test,A,3049,118085,268,8.7898,21,2579,2.184
+test,B,2999,116593,171,5.7019,32,1627,1.3955
+train,A,14236,554074,1253,8.8016,148,11976,2.1614
+train,B,14001,529795,800,5.7139,160,7534,1.4221
+validation,A,3051,118056,269,8.8168,34,2581,2.1863
+validation,B,3000,115607,171,5.7,31,1619,1.4004

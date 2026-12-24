@@ -25,3 +25,10 @@ dbt/sepsis_dw/target/
 dbt/sepsis_dw/dbt_packages/
 dbt/sepsis_dw/logs/
 dbt/sepsis_dw/.user.yml
+
+# Mining: run records, predictions and models are regenerated from code (docs/mining/HOW_WE_WORK.md)
+results/
+.ipynb_checkpoints/
+
+# Intermediate files of the paper
+paper/build/
