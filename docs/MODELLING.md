@@ -11,6 +11,8 @@ This is a second study, written separately from the [main data mining study](min
 3. **The interpretable hazard model** reaches utility 0.338 and AUROC 0.789, and its probabilities are well calibrated. On the first 48 hours its utility is 0.098.
 4. **Models lose a lot at another hospital.** LightGBM falls from AUROC 0.868 (trained at B) to 0.809 (trained at A) on the same hospital B patients. In the first 48 hours, a model trained at B has almost no value at A (utility 0.029 against 0.207).
 5. **Splitting by row instead of by patient lifts AUROC from 0.806 to 0.992.** That number is false.
+6. **The hazard model can be improved without giving up readability.** In the first 48 hours its test utility rises from 0.093 to 0.158, against 0.224 for LightGBM. See [a better hazard model](#a-better-hazard-model).
+7. **At a new hospital, a new threshold is not enough.** The model has to learn from about 4,000 local patients with known outcomes. See [using a model at a new hospital](#using-a-model-at-a-new-hospital).
 
 ## How overfitting was controlled
 
@@ -133,6 +135,69 @@ With record length out of the way, the loss at another hospital is much larger. 
 
 The settings, finalists and comparisons were chosen on validation and committed before this scoring. The same test patients had been used before for the all-hours results, so this is their second use. Three seeds of the best model gave validation utilities from 0.204 to 0.227, so differences of 0.02 between models mean nothing.
 
+## A better hazard model
+
+Can the interpretable model catch up in the first 48 hours? Each step below adds one readable thing. The scores are five-fold cross-validation on training patients only.
+
+| Model | Coefficients | Utility | AUROC |
+|---|---|---|---|
+| Hazard model so far | 39 | 0.061 | 0.695 |
+| + curves instead of straight lines | 100 | 0.076 | 0.718 |
+| + "not measured" flags | 130 | 0.096 | 0.736 |
+| + 19 more variables (**chosen**) | 200 | 0.124 | 0.756 |
+| + 9 interactions | 209 | 0.125 | 0.757 |
+| LightGBM on the same hazard target | – | 0.131 | 0.770 |
+| Chosen design, challenge label as target | 203 | 0.174 | 0.782 |
+| LightGBM on the challenge label | – | 0.191 | 0.800 |
+
+- **Curves, flags and more variables double the utility.** Interactions add nothing worth their complexity.
+- **Most of the remaining gap to LightGBM is the target, not the shape of the model.** LightGBM trained on the hazard target is hardly better than the readable model. The hazard target has one positive hour per patient; the challenge label stays positive after it, and the utility score rewards alarms there.
+
+The chosen design was then fitted on all training patients, with the threshold from validation, and scored on the test patients (first 48 hours):
+
+| Model | Utility (95% CI) | AUROC (95% CI) | Non-septic patients alarmed |
+|---|---|---|---|
+| Hazard, current | 0.093 (0.044 to 0.137) | 0.733 (0.708–0.759) | 35% |
+| Hazard, improved | 0.158 (0.109 to 0.202) | 0.783 (0.758–0.803) | 35% |
+| Same design, challenge label | 0.184 (0.124 to 0.235) | 0.799 (0.775–0.818) | 36% |
+| LightGBM, challenge label | 0.224 (0.167 to 0.276) | 0.822 (0.804–0.842) | 31% |
+
+| Difference, same patients | Utility (95% CI) | AUROC (95% CI) |
+|---|---|---|
+| Hazard, improved minus hazard, current | +0.065 (+0.034 to +0.098) | +0.049 (+0.029 to +0.070) |
+| Same design, challenge label minus hazard, improved | +0.026 (-0.004 to +0.053) | +0.016 (+0.007 to +0.027) |
+| LightGBM, challenge label minus same design, challenge label | +0.040 (+0.016 to +0.064) | +0.023 (+0.012 to +0.034) |
+
+The improved hazard model closes about half of the gap to LightGBM. Its hourly probabilities stay calibrated on average (0.11% predicted and observed).
+
+Two cautions. With 200 coefficients the model is read as curves, variable by variable, and no longer as one odds ratio each. And many of its clearest effects describe care, not physiology: time in hospital before the ICU, and whether calcium or FiO2 was ever measured. Such effects may not hold elsewhere.
+
+## Using a model at a new hospital
+
+LightGBM and the earlier hazard model were trained at one hospital and adapted with patients of the other. Scores are for LightGBM on the other hospital's test patients, first 48 hours, utility / AUROC. "±" is the spread over three random draws of local patients.
+
+| What is adapted | Needs local outcomes | A→B | B→A |
+|---|---|---|---|
+| Nothing | – | 0.134 / 0.763 | 0.029 / 0.711 |
+| Alarm rate as at home, all patients | no | −0.022 / 0.763 | 0.065 / 0.711 |
+| Features rescaled, all patients | no | 0.074 / 0.756 | 0.082 / 0.735 |
+| Both of these, all patients | no | −0.022 / 0.756 | 0.112 / 0.735 |
+| New threshold, all patients | yes | 0.161 / 0.763 | 0.062 / 0.711 |
+| Correction trees, 250 patients | yes | 0.092 ± 0.040 / 0.772 | 0.016 ± 0.022 / 0.722 |
+| Correction trees, 1,000 patients | yes | 0.155 ± 0.052 / 0.799 | 0.104 ± 0.008 / 0.741 |
+| Correction trees, 4,000 patients | yes | 0.211 ± 0.009 / 0.823 | 0.143 ± 0.006 / 0.772 |
+| New model from 250 local patients only | yes | −0.019 ± 0.040 / 0.660 | −0.004 ± 0.006 / 0.593 |
+| New model from 1,000 local patients only | yes | 0.036 ± 0.051 / 0.742 | 0.115 ± 0.036 / 0.730 |
+| New model from 4,000 local patients only | yes | 0.185 ± 0.011 / 0.815 | 0.190 ± 0.012 / 0.790 |
+| New model from all local patients | yes | 0.242 / 0.834 | 0.208 / 0.802 |
+
+- **Moving the alarm threshold does not solve it.** The gain is small, and for B→A it cannot be told apart from zero. The model ranks the new patients worse, and a threshold cannot change a ranking.
+- **Methods without local outcomes are not safe.** Rescaling and copying the alarm rate help from B to A and do harm from A to B. Without outcomes nobody could know which case they are in.
+- **Learning from local outcomes does solve it, and takes about 4,000 patients.** With that many, a new local model does about as well as a corrected one. With 1,000, results depend a lot on which patients are drawn. With 250 nothing works reliably.
+- For the hazard model no method gave a clear gain in both directions.
+
+Both experiments were developed on training patients, and the choices were committed (`905ce29`) before the test patients were scored. These patients had already been used for the earlier results in this document. The correction trees and the local models use fixed settings that were not tuned.
+
 ## The hazard model
 
 The model estimates the chance that the label turns positive in the current hour, given that it has not yet. It is a logistic regression on the risk set, with ICU time in groups as the baseline and predictors standardised on training patients. Logit and complementary log-log links give the same results because the hourly event rate is only 0.17%.
@@ -239,6 +304,9 @@ python -m sepsis_models.evaluate     # needs all finalist runs
 python -m sepsis_models.figures
 python -m sepsis_models.run --model hazard_logit --max-hours 48   # first 48 hours only
 python -m sepsis_models.early        # needs all 48-hour runs
+python -m sepsis_models.flexible cv100 curves+flags+extra   # cross-validation, one step
+python -m sepsis_models.flexible final                      # needs the 48-hour LightGBM run
+python -m sepsis_models.adapt final B A                     # from hospital B to A
 uv run --with jupyterlab jupyter lab notebooks
 ```
 
