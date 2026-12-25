@@ -279,6 +279,8 @@ def run(
             auc,
             seed=seed,
             make=gru.LSTM if model.startswith("lstm") else gru.Net,
+            # on raw hours the LSTM was still improving at 15 epochs; the GRU always stopped earlier
+            epochs=40 if model.startswith("lstm") else 15,
         )
         predictor = None
     else:
