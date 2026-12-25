@@ -14,6 +14,7 @@ This is a second study, written separately from the [main data mining study](min
 6. **The hazard model can be improved without giving up readability.** In the first 48 hours its test utility rises from 0.093 to 0.158, against 0.224 for LightGBM. See [a better hazard model](#a-better-hazard-model).
 7. **At a new hospital, a new threshold is not enough.** The model has to learn from about 4,000 local patients with known outcomes. See [using a model at a new hospital](#using-a-model-at-a-new-hospital).
 8. **A wide search did not beat the 48-hour LightGBM.** New features, 48 tuning trials and a model average looked better in cross-validation, but the gain in utility was not confirmed on validation patients. See [a wider search](#a-wider-search-and-what-survived).
+9. **An LSTM does no better than the GRU, and both stay behind LightGBM.** Fed the raw hours instead of the hand-built features, the LSTM gets worse. See [LSTM against GRU](#lstm-against-gru).
 
 ## How overfitting was controlled
 
@@ -261,6 +262,41 @@ No rule is better. The features already contain the last hours, so the score has
 - **One in five septic patients (266 of 1,315) is already labelled in the first ICU hour.** Nobody can warn those early.
 - **More patients help, less and less.** With 10%, 25%, 50% and 100% of the training patients the utility is 0.080, 0.145, 0.180 and 0.194.
 
+## LSTM against GRU
+
+Does an LSTM do better than the GRU, and can it learn the patient's history from the raw hours by itself? The two networks are the same except for the cell. Each was given two kinds of input:
+
+- **Hand-built features:** the ones the trees get, with rolling windows, trends and scores.
+- **Raw hours:** each value only in the hour it was measured, a flag for what was measured, and the hours since the last measurement. Age, gender, time in hospital before the ICU and the ICU hour are added to both.
+
+All numbers are means of three seeds on **validation patients**. The test patients were not scored in this round. Thresholds were chosen on the same validation patients, as for the other models here, so the utilities are slightly optimistic for every row.
+
+| Model | Utility, first 48 h (95% CI) | AUROC, first 48 h | Utility, whole stay (95% CI) | AUROC, whole stay |
+|---|---|---|---|---|
+| LightGBM | 0.217 (0.156 to 0.269) | 0.809 | 0.424 (0.375 to 0.465) | 0.846 |
+| GRU, hand-built features | 0.183 (0.125 to 0.231) | 0.793 | 0.355 (0.312 to 0.396) | 0.815 |
+| LSTM, hand-built features | 0.178 (0.116 to 0.234) | 0.797 | 0.352 (0.310 to 0.392) | 0.811 |
+| GRU, raw hours | 0.155 (0.105 to 0.209) | 0.760 | 0.350 (0.307 to 0.388) | 0.805 |
+| LSTM, raw hours | 0.145 (0.093 to 0.195) | 0.753 | 0.305 (0.264 to 0.347) | 0.780 |
+
+"First 48 h" models were also trained on the first 48 hours only. Paired differences in utility on the same patients (95% CI):
+
+| Comparison | First 48 h | Whole stay |
+|---|---|---|
+| LSTM minus GRU, hand-built features | -0.005 (-0.025 to +0.015) | -0.002 (-0.014 to +0.010) |
+| LSTM minus GRU, raw hours | -0.010 (-0.029 to +0.006) | -0.044 (-0.063 to -0.022) |
+| LSTM: raw hours minus hand-built features | -0.033 (-0.067 to +0.008) | -0.047 (-0.074 to -0.020) |
+| LSTM, hand-built features, minus LightGBM | -0.039 (-0.073 to -0.009) | -0.071 (-0.093 to -0.046) |
+
+- **With the hand-built features the cell makes no difference.** The intervals are narrow and include zero.
+- **The LSTM did not learn the history better than we built it by hand.** On raw hours its AUROC is lower in both columns (by 0.044 and 0.031, both intervals clear of zero).
+- **LightGBM stays ahead of the LSTM**, in the first 48 hours as well.
+- **The networks were not tuned for this comparison.** Size, learning rate and dropout are the ones that were adjusted earlier for the GRU on hand-built features, which favours that version. A search might help the LSTM, above all on raw hours.
+
+The intervals cover the choice of patients. The seeds of one model differ by up to 0.03 in utility. The LSTM may train for 40 epochs instead of 15: on raw hours three of its runs were still improving when they were cut off, and were repeated (whole-stay utility 0.302 before, 0.305 after). All other runs had already stopped by themselves.
+
+Code: `src/sepsis_models/sequence.py`. Runs come from commit `14bd755`, the three repeated ones from `c32eeef`.
+
 ## The hazard model
 
 The model estimates the chance that the label turns positive in the current hour, given that it has not yet. It is a logistic regression on the risk set, with ICU time in groups as the baseline and predictors standardised on training patients. Logit and complementary log-log links give the same results because the hourly event rate is only 0.17%.
@@ -372,12 +408,16 @@ python -m sepsis_models.flexible final                      # needs the 48-hour 
 python -m sepsis_models.adapt final B A                     # from hospital B to A
 python -m sepsis_models.personal                            # features for the wider search
 python -m sepsis_models.explore base personal personal_site xgboost catboost gru
+python -m sepsis_models.run --model gru_label lstm_label --features engineered raw --tag pooled --seed 0   # also seeds 1 and 2, and --max-hours 48
+python -m sepsis_models.sequence                            # LSTM against GRU; needs those runs and LightGBM reg2, seeds 0 to 2
 python -m sepsis_models.alarm_rules personal_site
 python -m sepsis_models.tune 48
 python -m sepsis_models.combine bag tuned                   # also base, personal_site, xgboost, catboost
 python -m sepsis_models.combine confirm
 uv run --with jupyterlab jupyter lab notebooks
 ```
+
+The networks train on the CPU, but PyTorch still reserves a little GPU memory if it finds a GPU. On a shared machine, set `CUDA_VISIBLE_DEVICES` to an empty string first.
 
 Regularised LightGBM runs (`reg2`) add this (Windows PowerShell quoting):
 
