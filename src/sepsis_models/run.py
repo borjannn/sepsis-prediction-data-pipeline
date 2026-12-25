@@ -47,6 +47,7 @@ TARGET = {
     "xgb_window": "y_window",
     "gru_window": "y_window",
     "gru_label": "label",
+    "lstm_label": "label",
 }
 # Deliberately conservative trees: big leaves, strong L2, half the columns per tree.
 LGBM = {
@@ -79,6 +80,20 @@ def take(X, rows, cols, chunk=200_000):
         lo, hi = r[0], r[-1] + 1
         out[i : i + len(r)] = np.asarray(X[lo:hi])[r - lo][:, cols]
     return out
+
+
+def raw_inputs(Z, n_vars):
+    """Undo the carrying forward: a value is shown only in the hour it was measured.
+
+    Columns of Z: n_vars latest values, n_vars hours since measurement, others, n_vars measured
+    flags, ICU hour. Hours since measurement go to a log scale; never measured counts as the
+    longest stay in the data (336 h), not as missing.
+    """
+    flags = Z[:, -1 - n_vars : -1]
+    Z[:, :n_vars][flags == 0] = np.nan
+    since = Z[:, n_vars : 2 * n_vars]
+    Z[:, n_vars : 2 * n_vars] = np.log1p(np.nan_to_num(since, nan=336.0))
+    return Z
 
 
 def train_boosted(model, X, y, Xt, yt, names, seed, params):
@@ -210,7 +225,7 @@ def run(
             for t, b, s in zip(design.terms, beta.tolist(), se.tolist(), strict=True)
         ]
         predictor = lambda Z: inverse_link(design(Z, local) @ beta, link)  # noqa: E731
-    elif model.startswith("gru"):
+    elif model.startswith(("gru", "lstm")):
         from sepsis_models import gru
 
         wanted = [
@@ -222,13 +237,25 @@ def run(
             wanted = [n for n in names if n != "feat_iculos"]
         elif features == "all":
             wanted += [n for n in names if n.endswith("_hours_since")]
+        elif features == "raw":  # see raw_inputs; no rolling windows, scores or trends
+            measured = [n for n in names if n.endswith("_measured") and not n.startswith("feat_n_")]
+            stems = [n.removesuffix("_measured") for n in measured]
+            wanted = [f"{s}_last" for s in stems] + [f"{s}_hours_since" for s in stems]
+            wanted += ["feat_age", "feat_gender", "feat_hosp_adm_time"]
         n_values = len(wanted)
-        if features == "all":
+        if features == "raw":
+            wanted += measured
+        elif features == "all":
             wanted += [n for n in names if n.endswith("_measured") and not n.startswith("feat_n_")]
         wanted += ["feat_iculos"]
         use = [cols[n] for n in wanted]
         fit_rows, tune_rows = np.flatnonzero(fit_mask), np.flatnonzero(tune_mask)  # whole stays
-        Z = take(X, fit_rows, use)
+
+        def inputs(rows):
+            Z = take(X, rows, use)
+            return raw_inputs(Z, len(measured)) if features == "raw" else Z
+
+        Z = inputs(fit_rows)
         lo, hi = np.nanpercentile(Z[::10, :n_values], [1, 99], axis=0)
         mean = np.nanmean(np.clip(Z[:, :n_values], lo, hi), 0)
         sd = np.nanstd(np.clip(Z[:, :n_values], lo, hi), 0) + 1e-6
@@ -246,11 +273,12 @@ def run(
             scale(Z),
             y_all[fit_rows],
             codes[fit_rows],
-            scale(take(X, tune_rows, use)),
+            scale(inputs(tune_rows)),
             y_all[tune_rows],
             codes[tune_rows],
             auc,
             seed=seed,
+            make=gru.LSTM if model.startswith("lstm") else gru.Net,
         )
         predictor = None
     else:
@@ -266,13 +294,13 @@ def run(
             seed,
             params or {},
         )
-    # Predict in blocks (whole stays for the GRU), so memory stays bounded.
+    # Predict in blocks (whole stays for the GRU and LSTM), so memory stays bounded.
     score = np.empty(len(predict_rows), np.float32)
-    if model.startswith("gru"):
+    if model.startswith(("gru", "lstm")):
         cuts = np.searchsorted(codes[predict_rows], np.arange(0, codes[-1] + 5000, 5000))
         for a, b in zip(cuts[:-1], cuts[1:], strict=True):
             r = predict_rows[a:b]
-            score[a:b] = gru.predict(net, scale(take(X, r, use)), codes[r])
+            score[a:b] = gru.predict(net, scale(inputs(r)), codes[r])
     else:
         for a in range(0, len(predict_rows), 200_000):
             r = predict_rows[a : a + 200_000]

@@ -193,8 +193,8 @@ def test_pipeline_recovers_the_simulated_hazard():
     assert np.abs(z).max() < 3.5, dict(zip(simulate.TERMS, z.round(1), strict=True))
 
 
-@pytest.mark.parametrize("kind", ["Net", "Convolutions", "Attention"])
-def test_gru_is_causal(kind):
+@pytest.mark.parametrize("kind", ["Net", "LSTM", "Convolutions", "Attention"])
+def test_sequence_models_are_causal(kind):
     pytest.importorskip("torch")  # only installed with the "models" extra
     from sepsis_models import gru
 
@@ -209,9 +209,35 @@ def test_gru_is_causal(kind):
     )
 
 
-@pytest.mark.parametrize("model", ["hazard_logit", "lgbm_label"])
-def test_max_hours_ignores_everything_later(model, tmp_path, monkeypatch):
+def test_raw_inputs_show_a_value_only_when_it_was_measured():
+    from sepsis_models.run import raw_inputs
+
+    raw = fake_raw(20)
+    f = build_features(raw)
+    stems = [c.removesuffix("_measured") for c in f.columns if c.endswith("_measured")]
+    stems = [s for s in stems if not s.startswith("feat_n_")]
+    order = [f"{s}_last" for s in stems] + [f"{s}_hours_since" for s in stems]
+    order += ["feat_age", *[f"{s}_measured" for s in stems], "feat_iculos"]
+    before = f.select(order).to_numpy().astype(np.float32)
+    n = len(stems)
+    Z = raw_inputs(before.copy(), n)
+    seen = before[:, -1 - n : -1] == 1
+    assert seen.any() and not seen.all()
+    np.testing.assert_array_equal(Z[:, :n][seen], before[:, :n][seen])
+    assert np.isnan(Z[:, :n][~seen]).all()
+    assert (Z[:, n : 2 * n][seen] == 0).all() and (Z[:, n : 2 * n][~seen] > 0).all()
+    assert not np.isnan(Z[:, n : 2 * n]).any()
+    np.testing.assert_array_equal(Z[:, 2 * n :], before[:, 2 * n :])
+
+
+@pytest.mark.parametrize(
+    ("model", "features"),
+    [("hazard_logit", "all"), ("lgbm_label", "all"), ("lstm_label", "raw")],
+)
+def test_max_hours_ignores_everything_later(model, features, tmp_path, monkeypatch):
     """Scrambling features and labels after the cutoff must not change the model or threshold."""
+    if model.startswith("lstm"):
+        pytest.importorskip("torch")
     from sepsis_models import run as runner
 
     raw = fake_raw(300)
@@ -248,7 +274,7 @@ def test_max_hours_ignores_everything_later(model, tmp_path, monkeypatch):
         L.write_parquet(folder / "labels.parquet")
         monkeypatch.setattr(runner, "MINING", folder)
         monkeypatch.setattr(runner, "RESULTS", folder)
-        run_id = runner.run(model, params={"min_data_in_leaf": 20}, max_hours=20)
+        run_id = runner.run(model, features, params={"min_data_in_leaf": 20}, max_hours=20)
         record = json.loads((folder / "runs" / f"{run_id}.json").read_text(encoding="utf-8"))
         p = pl.read_parquet(folder / "predictions" / f"{run_id}.parquet").filter(pl.col("row") < 20)
         out.append((p["score"].to_numpy(), record["threshold"], record["validation"]["utility"]))

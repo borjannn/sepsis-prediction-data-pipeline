@@ -1,4 +1,4 @@
-"""Sequence model: a small causal GRU over each patient's hourly record."""
+"""Sequence models: a small causal GRU or LSTM over each patient's hourly record."""
 
 import numpy as np
 import torch
@@ -6,14 +6,22 @@ from torch import nn
 
 
 class Net(nn.Module):
+    cell = nn.GRU
+
     def __init__(self, d, hidden=64, dropout=0.3):
         super().__init__()
         self.inp = nn.Sequential(nn.Linear(d, hidden), nn.ReLU(), nn.Dropout(dropout))
-        self.rnn = nn.GRU(hidden, hidden, batch_first=True)
+        self.rnn = self.cell(hidden, hidden, batch_first=True)
         self.out = nn.Sequential(nn.Dropout(dropout), nn.Linear(hidden, 1))
 
     def forward(self, x):
         return self.out(self.rnn(self.inp(x))[0]).squeeze(-1)
+
+
+class LSTM(Net):
+    """The same network with an LSTM cell, so the two differ in nothing else."""
+
+    cell = nn.LSTM
 
 
 class Convolutions(nn.Module):
