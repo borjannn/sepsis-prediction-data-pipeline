@@ -34,6 +34,7 @@ python -m sepsis_pipeline run-all   # extract -> bronze -> profile -> dbt build 
 | [`docs/mining/VARIABLES.md`](docs/mining/VARIABLES.md) | Variable dictionary |
 | [`docs/mining/HOW_WE_WORK.md`](docs/mining/HOW_WE_WORK.md), [`DECISIONS.md`](docs/mining/DECISIONS.md) | Working rules, and what changed along the way |
 | [`reports/`](reports) | Every table and figure |
+| [`docs/MODELLING.md`](docs/MODELLING.md) | A second, separately written study: more models, training on the first 48 hours, and transfer between hospitals |
 
 **Reproduce it.** Run the pipeline first (it writes `exports/`), then:
 
@@ -96,6 +97,7 @@ PhysioNet S3 ─► Extract ─► Bronze (raw) ─► Silver (clean + features)
 ├── docs/                 # README.md, PROJECT.md, SETUP.md, generated data profile
 ├── docker-compose.yml    # PostgreSQL 18 + TimescaleDB
 ├── src/sepsis_mining/    # Python: targets, hazard model, simulation, experiments, evaluation
+├── src/sepsis_models/    # Python: the second study (docs/MODELLING.md)
 ├── notebooks/, reports/  # Executed notebooks; all result tables and figures
 ├── paper/                # Paper and slides
 ├── configs/              # Settings of the mining runs

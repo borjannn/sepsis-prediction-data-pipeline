@@ -37,6 +37,14 @@ mining = [
     "ipykernel>=6.29",
     "python-pptx>=1.0",
 ]
+# sepsis_models (docs/MODELLING.md) needs these on top of the mining packages
+models = [
+    "sepsis-pipeline[mining]",
+    "xgboost>=2.1",
+    "torch>=2.6",
+    "catboost>=1.2",
+    "optuna>=4.0",
+]
 
 [project.scripts]
 sepsis = "sepsis_pipeline.cli:app"
@@ -47,7 +55,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/sepsis_pipeline", "src/sepsis_mining"]
+packages = ["src/sepsis_pipeline", "src/sepsis_mining", "src/sepsis_models"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
